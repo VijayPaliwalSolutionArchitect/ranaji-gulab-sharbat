@@ -177,7 +177,21 @@ export default async function ProductDetailPage({
               </div>
             )}
 
-            <div className="mt-6 flex items-start gap-3 rounded-sm border border-[#d5ab66]/40 bg-[#fbf3e4]/60 p-4 text-[11px] leading-5 text-[#5d4324] dark:bg-[#2a1911] dark:text-[#e5cfa8]">
+            <div className="mt-6 rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] p-5 text-[11px] leading-6">
+              <div className="text-[10px] font-semibold tracking-[0.18em] text-[var(--gold)] uppercase">
+                India Legal Metrology &amp; E-Commerce Listing (LGL-01..03)
+              </div>
+              <dl className="mt-2.5 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                <div><dt className="inline font-semibold">MRP (incl. all taxes): </dt><dd className="inline">{activeSku ? `₹${(activeSku.mrpPaise / 100).toFixed(0)} (hypothesis)` : "Coming soon"}</dd></div>
+                <div><dt className="inline font-semibold">Unit Price: </dt><dd className="inline">{activeSku ? `₹${((activeSku.pricePaise / 100) / (activeSku.volumeMl / 100)).toFixed(0)} / 100 ml` : "TBC"}</dd></div>
+                <div><dt className="inline font-semibold">Net Quantity: </dt><dd className="inline">{activeSku ? `${activeSku.volumeMl} ml` : "Planned"}</dd></div>
+                <div><dt className="inline font-semibold">Country of Origin: </dt><dd className="inline">India (Nathdwara, Rajasthan)</dd></div>
+                <div><dt className="inline font-semibold">Consumer Care: </dt><dd className="inline">care@ranaji.example · <Link href="/grievance" className="underline">Grievance Officer</Link></dd></div>
+                <div><dt className="inline font-semibold">FSSAI / Shelf Life: </dt><dd className="inline">Pending final label &amp; stability study</dd></div>
+              </dl>
+            </div>
+
+            <div className="mt-4 flex items-start gap-3 rounded-sm border border-[#d5ab66]/40 bg-[#fbf3e4]/60 p-4 text-[11px] leading-5 text-[#5d4324] dark:bg-[#2a1911] dark:text-[#e5cfa8]">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <p>
                 <strong>Compliance notice:</strong> {product.allergenNote} No health or therapeutic
