@@ -65,6 +65,11 @@ export function SiteFooter() {
               <li><Link href="/recipes" className="hover:text-white">Serving Rituals & Recipes</Link></li>
               <li><Link href="/gifting" className="hover:text-white">Mewar Gifting</Link></li>
               <li><Link href="/gifting/corporate" className="hover:text-white">Corporate Gifting</Link></li>
+              <li><Link href="/gift-studio" className="hover:text-white">Gift Studio Configurator</Link></li>
+              <li><Link href="/taste-finder" className="hover:text-white">Taste Finder Quiz</Link></li>
+              <li><Link href="/stockists" className="hover:text-white">Stockists</Link></li>
+              <li><Link href="/wholesale/pour-cost" className="hover:text-white">B2B Pour-Cost Calculator</Link></li>
+              <li><Link href="/lite" className="hover:text-white">Lite Mode (Fast)</Link></li>
               <li><Link href="/gift-cards" className="hover:text-white">Digital Gift Cards</Link></li>
               <li><Link href="/wholesale" className="hover:text-white">Wholesale Portal (B2B)</Link></li>
               <li><Link href="/journal" className="hover:text-white">Journal</Link></li>
@@ -95,6 +100,10 @@ export function SiteFooter() {
               <li><Link href="/food-information" className="hover:text-white">Food & Label Disclosures</Link></li>
               <li><Link href="/shipping" className="hover:text-white">Shipping Policy</Link></li>
               <li><Link href="/returns-refunds" className="hover:text-white">Returns & Refunds</Link></li>
+              <li><Link href="/returns" className="hover:text-white">Start Return (RMA)</Link></li>
+              <li><Link href="/grievance" className="hover:text-white">Grievance Officer</Link></li>
+              <li><Link href="/accessibility" className="hover:text-white">Accessibility</Link></li>
+              <li><Link href="/counterfeit-report" className="hover:text-white">Report Suspicious Bottle</Link></li>
               <li><Link href="/privacy" className="hover:text-white">Privacy</Link> · <Link href="/terms" className="hover:text-white">Terms</Link></li>
               <li><Link href="/contact" className="hover:text-white">Contact</Link></li>
             </ul>

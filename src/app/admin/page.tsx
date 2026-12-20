@@ -474,6 +474,12 @@ export default function AdminDashboardPage() {
           >
             🌍 International Hub →
           </Link>
+          <Link
+            href="/admin/enterprise"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--rose)] bg-[var(--wine)] px-3 py-2 text-[10px] font-semibold tracking-wider text-white uppercase hover:brightness-110"
+          >
+            ⚙ Enterprise v3 Hub →
+          </Link>
           {tabs.map((t) => (
             <button
               key={t.id}
