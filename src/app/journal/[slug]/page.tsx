@@ -18,7 +18,7 @@ export default async function JournalArticlePage({
 
   return (
     <article>
-      <div className="bg-[#2b0f18] py-14 text-[#f8eee3]">
+      <div className="bg-[#7a1836] py-14 text-[#f8eee3]">
         <div className="mx-auto max-w-3xl px-6">
           <Link href="/journal" className="inline-flex items-center gap-1.5 text-[11px] tracking-widest text-[#d9b574] uppercase hover:text-white">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Journal

@@ -33,7 +33,7 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="bg-[#1b0a10] text-[#e8d8c8]">
+    <footer className="bg-[#581129] text-[#e8d8c8]">
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
@@ -107,7 +107,7 @@ export function SiteFooter() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="min-w-0 flex-1 rounded-sm border border-[#4a2632] bg-[#2a121b] px-3 py-2.5 text-xs text-white placeholder-[#9f8679] focus:border-[#d5ab66] focus:outline-none"
+                className="min-w-0 flex-1 rounded-sm border border-[#4a2632] bg-[#6d1735] px-3 py-2.5 text-xs text-white placeholder-[#9f8679] focus:border-[#d5ab66] focus:outline-none"
               />
               <button
                 type="submit"
@@ -123,7 +123,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#3b1c26] pt-6 text-[11px] text-[#a99284] sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#7d2040] pt-6 text-[11px] text-[#a99284] sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} RANAJI (Working concept · Nathdwara, Mewar, Rajasthan).</p>
           <p>Built with Next.js, React Three Fiber &amp; Prisma (SQLite local / PostgreSQL prod).</p>
         </div>

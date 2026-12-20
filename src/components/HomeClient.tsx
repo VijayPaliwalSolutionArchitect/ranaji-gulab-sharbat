@@ -17,6 +17,7 @@ import {
 import { useApp } from "@/components/AppProviders";
 import { getDictionary } from "@/lib/i18n";
 import { BottleFallback } from "@/components/BottleFallback";
+import { RoseBotanicalDrift } from "@/components/RoseBotanicalDrift";
 import { formatINR } from "@/lib/format";
 
 const Bottle3DHero = dynamic(
@@ -53,8 +54,9 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
 
   return (
     <>
-      {/* HERO BAND — Modern Mewar Luxury + Real WebGL 3D Bottle */}
-      <section className="mewar-hero-bg relative overflow-hidden text-[#f8eee3]">
+      {/* HERO BAND — Luminous Chaitri Rose Red + 3D Flying Roses & Leaves (Claude-Fable Mode) */}
+      <section className="mewar-hero-bg relative overflow-hidden text-[#fff7f5]">
+        <RoseBotanicalDrift />
         <div className="mx-auto grid min-h-[640px] max-w-7xl items-center gap-10 px-6 py-16 lg:grid-cols-12 lg:px-8 lg:py-20">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -169,7 +171,7 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
             ].map((item) => (
               <div
                 key={item.num}
-                className="rounded-sm border border-[#d5ab66]/25 bg-[#361421]/60 p-7"
+                className="rounded-sm border border-[#d5ab66]/25 bg-[#8c1f42]/60 p-7"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-editorial text-3xl text-[#d9b574]">{item.num}</span>
@@ -258,7 +260,7 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
                           maxPerOrder: p.maxPerOrder,
                         })
                       }
-                      className="rounded-sm bg-[#541c2a] px-4 py-2.5 text-[10px] font-semibold tracking-widest text-white uppercase hover:bg-[#6d2436] cursor-pointer"
+                      className="rounded-sm bg-[#a8244b] px-4 py-2.5 text-[10px] font-semibold tracking-widest text-white uppercase hover:bg-[#c2315b] cursor-pointer"
                     >
                       {t.common.addToBag}
                     </button>
@@ -355,7 +357,7 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
           </div>
 
           <div className="lg:col-span-5">
-            <div className="flex h-full flex-col justify-between rounded-sm bg-[#2b0f18] p-8 text-[#f7ede1]">
+            <div className="flex h-full flex-col justify-between rounded-sm bg-[#7a1836] p-8 text-[#f7ede1]">
               <div>
                 <Hotel className="h-7 w-7 text-[#d9b574]" strokeWidth={1.4} />
                 <div className="eyebrow mt-4 text-[#d9b574]">Hotels · Cafes · Events</div>

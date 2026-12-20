@@ -191,7 +191,7 @@ export function AssistantWidget() {
           aria-label="RANAJI Product Assistant"
           className="fixed right-4 bottom-20 z-50 flex h-[520px] max-h-[78vh] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] shadow-2xl"
         >
-          <div className="flex items-start justify-between bg-[#32121d] px-5 py-4 text-[#f8eee3]">
+          <div className="flex items-start justify-between bg-[#861c3d] px-5 py-4 text-[#f8eee3]">
             <div>
               <div className="flex items-center gap-1.5 font-semibold text-sm">
                 <Sparkles className="h-3.5 w-3.5 text-[#d5ab66]" />
@@ -217,7 +217,7 @@ export function AssistantWidget() {
                 key={i}
                 className={`max-w-[93%] rounded-sm px-3.5 py-2.5 ${
                   m.role === "user"
-                    ? "ml-auto bg-[#541c2a] text-[#fbf8f2]"
+                    ? "ml-auto bg-[#a8244b] text-[#fbf8f2]"
                     : "border border-[var(--line)] bg-[var(--bg-cream)] text-[var(--ink-primary)]"
                 }`}
               >
@@ -257,7 +257,7 @@ export function AssistantWidget() {
                       <button
                         type="button"
                         onClick={() => void escalateTicket(i, m.content)}
-                        className="inline-flex items-center gap-1 rounded-xs bg-[#541c2a] px-2.5 py-1 text-[10px] font-semibold text-white cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-xs bg-[#a8244b] px-2.5 py-1 text-[10px] font-semibold text-white cursor-pointer"
                       >
                         <LifeBuoy className="h-3 w-3" /> Ticket
                       </button>
@@ -335,7 +335,7 @@ export function AssistantWidget() {
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              className="flex items-center justify-center rounded-sm bg-[#541c2a] px-3.5 text-white hover:bg-[#6d2436] disabled:opacity-50 cursor-pointer"
+              className="flex items-center justify-center rounded-sm bg-[#a8244b] px-3.5 text-white hover:bg-[#c2315b] disabled:opacity-50 cursor-pointer"
               aria-label="Send message"
             >
               <Send className="h-3.5 w-3.5" />

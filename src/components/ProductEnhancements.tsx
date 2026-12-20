@@ -30,7 +30,7 @@ export function DilutionCalculator() {
               onClick={() => setMode(m)}
               className={`rounded-sm border px-3 py-1.5 text-[10px] font-semibold tracking-wider uppercase cursor-pointer ${
                 mode === m
-                  ? "border-[#541c2a] bg-[#541c2a] text-white"
+                  ? "border-[#a8244b] bg-[#a8244b] text-white"
                   : "border-[var(--line)] hover:border-[var(--gold)]"
               }`}
             >

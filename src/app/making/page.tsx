@@ -30,7 +30,7 @@ const stages = [
 export default function MakingPage() {
   return (
     <>
-      <div className="bg-[#2b0f18] py-16 text-[#f8eee3]">
+      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="eyebrow text-[#d9b574]">From maker to moment</div>
           <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
@@ -54,7 +54,7 @@ export default function MakingPage() {
           ))}
         </div>
 
-        <div className="mt-16 rounded-sm bg-[#2b0f18] p-8 text-[#f7ede1] sm:p-12">
+        <div className="mt-16 rounded-sm bg-[#7a1836] p-8 text-[#f7ede1] sm:p-12">
           <div className="grid items-center gap-8 md:grid-cols-2">
             <div>
               <div className="eyebrow text-[#d9b574]">Launch Gate Discipline</div>

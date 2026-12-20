@@ -38,7 +38,7 @@ export function ShopClient({ products }: { products: ShopProduct[] }) {
 
   return (
     <>
-      <div className="bg-[#2b0f18] py-16 text-[#f8eee3]">
+      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="eyebrow text-[#d9b574]">The Collection</div>
           <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
@@ -61,7 +61,7 @@ export function ShopClient({ products }: { products: ShopProduct[] }) {
                 onClick={() => setFilter(tab)}
                 className={`rounded-sm border px-4 py-2 text-[10px] font-semibold tracking-[0.16em] uppercase cursor-pointer ${
                   filter === tab
-                    ? "border-[#541c2a] bg-[#541c2a] text-white"
+                    ? "border-[#a8244b] bg-[#a8244b] text-white"
                     : "border-[var(--line)] hover:border-[var(--gold)]"
                 }`}
               >
@@ -129,7 +129,7 @@ export function ShopClient({ products }: { products: ShopProduct[] }) {
                             maxPerOrder: Math.min(sku.maxPerOrder, sku.available),
                           })
                         }
-                        className="rounded-sm bg-[#541c2a] px-4 py-2.5 text-[10px] font-semibold tracking-widest text-white uppercase hover:bg-[#6d2436] cursor-pointer"
+                        className="rounded-sm bg-[#a8244b] px-4 py-2.5 text-[10px] font-semibold tracking-widest text-white uppercase hover:bg-[#c2315b] cursor-pointer"
                       >
                         Add to bag
                       </button>

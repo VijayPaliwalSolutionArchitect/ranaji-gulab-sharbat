@@ -43,7 +43,7 @@ export default function ContactPage() {
 
   return (
     <>
-      <div className="bg-[#2b0f18] py-14 text-[#f8eee3]">
+      <div className="bg-[#7a1836] py-14 text-[#f8eee3]">
         <div className="mx-auto max-w-5xl px-6">
           <div className="eyebrow text-[#d9b574]">Support</div>
           <h1 className="font-editorial mt-2 text-5xl">Contact RANAJI</h1>

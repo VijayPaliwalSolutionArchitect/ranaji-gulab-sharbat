@@ -207,7 +207,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-sm border border-[#d5ab66]/60 bg-[#2b0f18] px-5 py-3 text-xs tracking-wide text-[#f8eee3] shadow-2xl"
+          className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-sm border border-[#d5ab66]/60 bg-[#7a1836] px-5 py-3 text-xs tracking-wide text-[#f8eee3] shadow-2xl"
         >
           {toast}
         </div>

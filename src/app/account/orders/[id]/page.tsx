@@ -84,7 +84,7 @@ export default function OrderDetailPage() {
           >
             Tax Invoice PDF
           </Link>
-          <span className="rounded-xs bg-[#541c2a] px-3 py-1.5 text-xs font-semibold tracking-wider text-white uppercase">
+          <span className="rounded-xs bg-[#a8244b] px-3 py-1.5 text-xs font-semibold tracking-wider text-white uppercase">
             {order.status}
           </span>
         </div>

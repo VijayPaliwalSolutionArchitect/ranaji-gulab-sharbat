@@ -1,44 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #fbf8f2;
-  --bg-surface: #fffdf9;
-  --bg-cream: #f4ede2;
-  --bg-hero-a: #8c3f4d;
-  --bg-hero-b: #541c2a;
-  --bg-hero-c: #2b0f18;
-  --bg-dark-band: #2b0f18;
-  --ink-primary: #241916;
-  --ink-secondary: #685952;
-  --ink-on-dark: #f7ede1;
-  --ink-muted-dark: #d8c3b4;
-  --wine: #541c2a;
-  --wine-deep: #32121d;
-  --rose: #b95e70;
-  --gold: #b58a4a;
-  --gold-bright: #d9b574;
-  --line: #e4d7c6;
-  --line-dark: rgba(217, 181, 116, 0.28);
-  --shadow-luxury: 0 24px 60px rgba(42, 16, 25, 0.14);
+  --bg-page: #fff8f7;
+  --bg-surface: #fffdfd;
+  --bg-cream: #faeef0;
+  --bg-hero-a: #e86b89;
+  --bg-hero-b: #b82952;
+  --bg-hero-c: #6f1633;
+  --bg-dark-band: #6d1834;
+  --ink-primary: #2a181e;
+  --ink-secondary: #6c515a;
+  --ink-on-dark: #fff6f4;
+  --ink-muted-dark: #f2d9de;
+  --wine: #a8244b;       /* Vibrant Chaitri Rose Red (replaced blood maroon!) */
+  --wine-deep: #7a1836;
+  --rose: #dc4b72;       /* Fresh Damask Rose */
+  --rose-soft: #f5b3c4;
+  --leaf: #316446;       /* Botanical Rose Leaf Green */
+  --leaf-soft: #58946e;
+  --gold: #c49347;
+  --gold-bright: #e4bf7c;
+  --line: #eed8dc;
+  --line-dark: rgba(235, 198, 128, 0.34);
+  --shadow-luxury: 0 24px 60px rgba(168, 36, 75, 0.14);
 }
 
 [data-theme="dark"] {
-  --bg-page: #180b10;
-  --bg-surface: #231118;
-  --bg-cream: #2d1620;
-  --bg-dark-band: #11060a;
-  --ink-primary: #f5ebdf;
-  --ink-secondary: #ccb9ac;
-  --wine: #e2b878;
-  --rose: #de8a9a;
-  --gold: #d5ab66;
-  --line: #442530;
-  --shadow-luxury: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --bg-page: #1c0b13;
+  --bg-surface: #29111d;
+  --bg-cream: #361726;
+  --bg-dark-band: #16070e;
+  --ink-primary: #fdf0f3;
+  --ink-secondary: #dfb8c4;
+  --wine: #f084a1;
+  --rose: #f7a1b8;
+  --leaf: #6fb289;
+  --gold: #e0b66c;
+  --line: #522539;
+  --shadow-luxury: 0 24px 60px rgba(0, 0, 0, 0.5);
 }
 
 @theme inline {
   --color-wine: var(--wine);
   --color-rose: var(--rose);
+  --color-leaf: var(--leaf);
   --color-gold: var(--gold);
   --color-page: var(--bg-page);
   --color-surface: var(--bg-surface);
@@ -69,10 +74,12 @@ body {
   font-family: var(--font-serif);
 }
 
-/* Luxury surface utility classes */
+/* Luminous Chaitri Rose Red Hero Backdrop (Claude-Fable Mode) */
 .mewar-hero-bg {
   background:
-    radial-gradient(circle at 72% 45%, rgba(169, 82, 95, 0.85), rgba(84, 28, 42, 0.96) 42%, #260c15 80%);
+    radial-gradient(circle at 72% 42%, rgba(255, 166, 188, 0.52), transparent 44%),
+    radial-gradient(circle at 22% 78%, rgba(88, 148, 110, 0.22), transparent 36%),
+    radial-gradient(circle at 70% 45%, #cf3861 0%, #9b2045 48%, #5e132d 100%);
 }
 
 .mewar-card {
@@ -82,13 +89,13 @@ body {
 }
 
 .mewar-card:hover {
-  border-color: var(--gold);
-  box-shadow: 0 14px 36px rgba(50, 18, 29, 0.08);
+  border-color: var(--rose);
+  box-shadow: 0 16px 38px rgba(168, 36, 75, 0.11);
 }
 
 .btn-gold {
-  background: linear-gradient(135deg, #c99d58, #a97c3c);
-  color: #241510;
+  background: linear-gradient(135deg, #d7ab5e, #b48238);
+  color: #291612;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -109,15 +116,15 @@ body {
 }
 
 .btn-wine {
-  background: #541c2a;
-  color: #fbf8f2;
+  background: linear-gradient(135deg, #be2d57, #961e41);
+  color: #fff9f7;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-size: 0.7rem;
   padding: 0.95rem 1.65rem;
   border-radius: 2px;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: filter 0.2s ease, transform 0.2s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -126,13 +133,13 @@ body {
 }
 
 .btn-wine:hover {
-  background: #6d2436;
+  filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
 .btn-outline-light {
-  border: 1px solid rgba(217, 181, 116, 0.65);
-  color: #f8eee3;
+  border: 1px solid rgba(255, 224, 232, 0.65);
+  color: #fff8f7;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -148,7 +155,7 @@ body {
 }
 
 .btn-outline-light:hover {
-  background: rgba(217, 181, 116, 0.16);
+  background: rgba(255, 224, 232, 0.18);
 }
 
 .btn-outline {
@@ -169,7 +176,7 @@ body {
 }
 
 .btn-outline:hover {
-  border-color: var(--gold);
+  border-color: var(--rose);
   color: var(--wine);
 }
 
@@ -194,11 +201,35 @@ body {
 
 .field-input:focus {
   outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(181, 138, 74, 0.16);
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px rgba(220, 75, 114, 0.16);
 }
 
-/* Reduced motion respect */
+/* Fable-mode drifting rose petals & swaying botanical leaves */
+@keyframes petalDriftA {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.85; }
+  50% { transform: translate3d(28px, 42vh, 0) rotate(130deg); opacity: 0.9; }
+  85% { opacity: 0.7; }
+  100% { transform: translate3d(-16px, 85vh, 0) rotate(260deg); opacity: 0; }
+}
+
+@keyframes petalDriftB {
+  0% { transform: translate3d(0, -10px, 0) rotate(40deg); opacity: 0; }
+  18% { opacity: 0.8; }
+  55% { transform: translate3d(-32px, 44vh, 0) rotate(-110deg); opacity: 0.85; }
+  100% { transform: translate3d(18px, 86vh, 0) rotate(-240deg); opacity: 0; }
+}
+
+@keyframes leafSway {
+  0%, 100% { transform: rotate(-6deg) translateY(0px); }
+  50% { transform: rotate(8deg) translateY(-8px); }
+}
+
+.animate-petal-a { animation: petalDriftA 14s ease-in-out infinite; }
+.animate-petal-b { animation: petalDriftB 17s ease-in-out infinite; }
+.animate-leaf-sway { animation: leafSway 7s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -208,17 +239,7 @@ body {
   }
 }
 
-@keyframes gentleFloat {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-10px) rotate(4deg); }
-}
-
-.animate-gentle-float {
-  animation: gentleFloat 6s ease-in-out infinite;
-}
-
-/* Focus accessibility */
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--rose);
   outline-offset: 2px;
 }

@@ -475,7 +475,7 @@ export default function AdminDashboardPage() {
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-2 text-[10px] font-semibold tracking-wider uppercase cursor-pointer ${
                 tab === t.id
-                  ? "border-[#541c2a] bg-[#541c2a] text-white"
+                  ? "border-[#a8244b] bg-[#a8244b] text-white"
                   : "border-[var(--line)] hover:border-[var(--gold)]"
               }`}
             >
@@ -542,7 +542,7 @@ export default function AdminDashboardPage() {
                         <span>{total} scans</span>
                       </div>
                       <div className="mt-1 h-2 w-full rounded bg-[var(--bg-cream)]">
-                        <div className="h-2 rounded bg-[#541c2a]" style={{ width: `${Math.round((total / maxScans) * 100)}%` }} />
+                        <div className="h-2 rounded bg-[#a8244b]" style={{ width: `${Math.round((total / maxScans) * 100)}%` }} />
                       </div>
                     </div>
                   );

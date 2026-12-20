@@ -27,7 +27,7 @@ export default async function FaqPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <div className="bg-[#2b0f18] py-14 text-[#f8eee3]">
+      <div className="bg-[#7a1836] py-14 text-[#f8eee3]">
         <div className="mx-auto max-w-4xl px-6">
           <div className="eyebrow text-[#d9b574]">Approved Knowledge Base</div>
           <h1 className="font-editorial mt-2 text-5xl">Frequently Asked Questions</h1>

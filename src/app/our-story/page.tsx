@@ -7,7 +7,7 @@ export const metadata = { title: "Our Story" };
 export default function OurStoryPage() {
   return (
     <>
-      <div className="bg-[#2b0f18] py-16 text-[#f8eee3]">
+      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="eyebrow text-[#d9b574]">Nathdwara · Mewar, Rajasthan</div>
           <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
@@ -50,8 +50,8 @@ export default function OurStoryPage() {
           </div>
 
           <div className="flex flex-col items-center justify-center rounded-sm border border-[var(--line)] bg-gradient-to-br from-[#efe0cb] to-[#d9baa0] p-12 text-center">
-            <Flower2 className="h-14 w-14 text-[#541c2a]" strokeWidth={1.2} />
-            <h3 className="font-editorial mt-5 text-3xl text-[#4a1624]">Maker Portrait</h3>
+            <Flower2 className="h-14 w-14 text-[#a8244b]" strokeWidth={1.2} />
+            <h3 className="font-editorial mt-5 text-3xl text-[#981e43]">Maker Portrait</h3>
             <p className="mt-2 max-w-xs text-xs leading-6 text-[#5f3e33]">
               Approved photography and a verified maker interview from Nathdwara will be placed here
               once released by Kishorebhai and the brand team.

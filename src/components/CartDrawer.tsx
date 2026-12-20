@@ -76,7 +76,7 @@ export function CartDrawer() {
                   key={item.skuId}
                   className="flex gap-4 border border-[var(--line)] bg-[var(--bg-surface)] p-4"
                 >
-                  <div className="flex h-20 w-16 shrink-0 items-center justify-center bg-gradient-to-br from-[#541c2a] to-[#2b0f18] text-[9px] font-semibold tracking-widest text-[#e7cda9] uppercase">
+                  <div className="flex h-20 w-16 shrink-0 items-center justify-center bg-gradient-to-br from-[#a8244b] to-[#7a1836] text-[9px] font-semibold tracking-widest text-[#e7cda9] uppercase">
                     RNJ
                   </div>
                   <div className="flex flex-1 flex-col">

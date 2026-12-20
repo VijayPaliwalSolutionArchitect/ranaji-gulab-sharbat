@@ -8,7 +8,7 @@ export const metadata = { title: "Mewar Gifting" };
 export default function GiftingPage() {
   return (
     <>
-      <div className="bg-[#2b0f18] py-16 text-[#f8eee3]">
+      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="eyebrow text-[#d9b574]">Festive · Wedding · Corporate</div>
           <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">

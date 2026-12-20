@@ -81,7 +81,7 @@ export default function InvoicePage() {
       <div className="rounded-sm border border-[var(--line)] bg-white p-8 text-[#241916] shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e4d7c6] pb-6">
           <div>
-            <div className="font-editorial text-4xl tracking-[0.12em] text-[#541c2a]">RANAJI</div>
+            <div className="font-editorial text-4xl tracking-[0.12em] text-[#a8244b]">RANAJI</div>
             <p className="mt-1 text-[11px] text-[#685952]">
               Chaitri Gulab · Nathdwara, Mewar, Rajasthan
             </p>

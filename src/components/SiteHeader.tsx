@@ -36,14 +36,14 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40">
-      <div className="bg-[#260c15] px-4 py-2 text-center text-[10px] tracking-[0.2em] text-[#eedfc9] uppercase">
+      <div className="bg-[#681531] px-4 py-2 text-center text-[10px] tracking-[0.2em] text-[#eedfc9] uppercase">
         {t.announcement}
       </div>
       <div className="border-b border-[var(--line)] bg-[var(--bg-page)]/92 backdrop-blur-md">
         <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2 text-[#541c2a] dark:text-[#e2b878]"
+            className="flex items-center gap-2 text-[#a8244b] dark:text-[#e2b878]"
             aria-label="RANAJI Home"
           >
             <Flower2 className="h-5 w-5 text-[var(--gold)]" strokeWidth={1.6} />
@@ -119,7 +119,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="flex h-9 items-center gap-1.5 rounded-sm bg-[#541c2a] px-3 text-[11px] font-semibold tracking-wider text-[#fbf8f2] uppercase hover:bg-[#6d2436] cursor-pointer"
+              className="flex h-9 items-center gap-1.5 rounded-sm bg-[#a8244b] px-3 text-[11px] font-semibold tracking-wider text-[#fbf8f2] uppercase hover:bg-[#c2315b] cursor-pointer"
               aria-label="Open shopping bag"
             >
               <ShoppingBag className="h-3.5 w-3.5" />

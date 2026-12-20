@@ -14,10 +14,10 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #2b0f18 0%, #541c2a 55%, #8c3f4d 100%)",
-          color: "#fbf3e8",
+          background: "linear-gradient(135deg, #6b1532 0%, #b82952 52%, #e06182 100%)",
+          color: "#fff8f7",
           fontFamily: "Georgia, serif",
-          border: "12px solid #b58a4a",
+          border: "12px solid #e4bf7c",
         }}
       >
         <div
@@ -25,35 +25,28 @@ export default function OpenGraphImage() {
             fontSize: 22,
             letterSpacing: 8,
             textTransform: "uppercase",
-            color: "#e2be7d",
-            marginBottom: 24,
+            color: "#ffe6bd",
+            marginBottom: 20,
           }}
         >
-          Nathdwara · Mewar, Rajasthan
+          Nathdwara · Mewar, Rajasthan · International Edition
         </div>
-        <div style={{ fontSize: 108, letterSpacing: 16, fontWeight: 400 }}>
+        <div style={{ fontSize: 112, letterSpacing: 16, fontWeight: 400 }}>
           RANAJI
         </div>
-        <div
-          style={{
-            fontSize: 34,
-            color: "#edd0c4",
-            marginTop: 18,
-            fontStyle: "italic",
-          }}
-        >
-          Chaitri Gulab — A taste born in Mewar.
+        <div style={{ fontSize: 34, color: "#ffe1e9", marginTop: 14, fontStyle: "italic" }}>
+          Chaitri Gulab — Luminous Rose Sharbat
         </div>
         <div
           style={{
             fontSize: 18,
             letterSpacing: 4,
             textTransform: "uppercase",
-            color: "#d9c2b1",
-            marginTop: 40,
+            color: "#c8ebd4",
+            marginTop: 38,
           }}
         >
-          Rose · Ritual · Remembrance · Small-Batch Pilot
+          Rose · Botanical Leaf · Ritual · Global Traceability
         </div>
       </div>
     ),

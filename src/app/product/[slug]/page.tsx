@@ -76,7 +76,7 @@ export default async function ProductDetailPage({
         />
       )}
 
-      <div className="bg-[#2b0f18] py-12 text-[#f8eee3]">
+      <div className="bg-[#7a1836] py-12 text-[#f8eee3]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <Link
             href="/shop"

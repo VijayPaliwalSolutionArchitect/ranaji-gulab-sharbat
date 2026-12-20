@@ -185,11 +185,11 @@ function CheckoutInner() {
 
       {/* 3-Step Visual Progress Indicator */}
       <div className="mt-6 flex items-center gap-3 text-[10px] font-semibold tracking-[0.16em] uppercase">
-        <span className={`rounded-sm px-3 py-1.5 ${!pendingPayment ? "bg-[#541c2a] text-white" : "bg-[var(--bg-cream)] text-[var(--ink-secondary)]"}`}>
+        <span className={`rounded-sm px-3 py-1.5 ${!pendingPayment ? "bg-[#a8244b] text-white" : "bg-[var(--bg-cream)] text-[var(--ink-secondary)]"}`}>
           1 · Address &amp; GST
         </span>
         <span className="h-px w-6 bg-[var(--line)]" />
-        <span className={`rounded-sm px-3 py-1.5 ${pendingPayment ? "bg-[#541c2a] text-white" : "bg-[var(--bg-cream)] text-[var(--ink-secondary)]"}`}>
+        <span className={`rounded-sm px-3 py-1.5 ${pendingPayment ? "bg-[#a8244b] text-white" : "bg-[var(--bg-cream)] text-[var(--ink-secondary)]"}`}>
           2 · Verified Payment
         </span>
         <span className="h-px w-6 bg-[var(--line)]" />
