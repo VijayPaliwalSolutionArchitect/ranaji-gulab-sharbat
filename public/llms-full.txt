@@ -1,0 +1,23 @@
+# RANAJI — Chaitri Gulab Sharbat (Full Machine-Readable Context · v3.0)
+
+> Brand: RANAJI (Working name · trademark pending) — मेवाड़ का गुलाब शरबत
+> Origin: Nathdwara, Rajsamand District, Mewar, Rajasthan, India
+> Manufacturer partner: Kishorebhai Mukutwala
+> Capacity: <100 litres/month (small-batch pilot; capacity allocated across B2B, Subscriptions, Gifting, D2C)
+
+## Verified Product Facts
+- Format: Chaitri Gulab rose sharbat concentrate (500 ml flagship hypothesis ₹999 incl. GST; 100 ml discovery planned; Khas coming soon).
+- Contains added sugar. No health, medicinal, or therapeutic claims are made or implied.
+- Shelf life: Supplier range 6–12 months; final printed best-before locked only upon completed StabilityStudy evidence.
+- Traceability: First-party opaque hashed QR tokens + GS1 Digital Link readiness + EPCIS-lite batch journey + public redacted CoA.
+
+## Machine-Readable Endpoints
+- Google Merchant XML Feed: /api/feeds/google?format=xml
+- Meta Catalog JSON Feed: /api/feeds/meta
+- Public Catalog API: /api/products
+- Public Trace API: /api/trace/lookup
+- Public CoA API: /api/transparency/DEMO-GULAB-001/coa
+- Batch Journey API: /api/transparency/DEMO-GULAB-001
+- Ops Health & Trial Balance: /api/v3/ops-health
+- Sitemap: /sitemap.xml
+- Design Tokens: /design-tokens.json

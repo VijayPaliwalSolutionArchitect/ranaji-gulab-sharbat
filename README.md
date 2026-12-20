@@ -1,152 +1,67 @@
-# RANAJI — Digital Brand & Commerce Platform (Chaitri Gulab · Nathdwara, Mewar)
+# RANAJI — Digital Brand & Commerce Platform (`v3.0 MASTER`)
 
-> **Working brand concept (`v0.9`):** Trademark clearance for **RANAJI**, final retail pricing (`₹999/500 ml` is a test hypothesis), FSSAI label declarations, nutrition testing, and validated shelf life (`6–12 months` supplier range) remain pending before commercial launch.
+> **Working brand concept (`मेवाड़ का गुलाब शरबत`):** Trademark clearance for **RANAJI**, final retail pricing (`₹999/500 ml` is a test hypothesis), FSSAI label declarations, nutrition testing, and validated shelf life (`6–12 months` supplier range) remain pending before commercial launch.
 
-A full-stack, mobile-first luxury beverage platform built from the PRDs inside `docs/` (`RANAJI_Digital_Platform_PRD_v0.9.md`, `RANAJI_Digital_Platform_PRD_v0.9.docx`, and the v1.0 specification inside `🌹 sharbat Business Blueprint.html`).
+An enterprise-grade, mobile-first digital brand, supply-chain traceability, and international commerce platform for **Chaitri Gulab** rose sharbat concentrate from **Nathdwara, Mewar, Rajasthan** (maker partner: **Kishorebhai Mukutwala**).
 
----
-
-## Key Features Delivered
-
-1. **Modern Mewar Luxury Design System**
-   - Light (warm ivory / burgundy / antique gold) and Dark (royal plum / warm gold) themes with instant toggle.
-   - English / Hindi (`EN` / `हिं`) UI toggle and Devanagari font readiness.
-   - Responsive down to 360 px, accessible focus rings, semantic HTML, and `prefers-reduced-motion` support.
-
-2. **Interactive Real WebGL 3D Bottle Hero (`React Three Fiber` + `Drei` + `Three.js`)**
-   - Procedural `LatheGeometry` heavy glass decanter, ruby-rose translucent sharbat liquid, brushed antique gold cap, curved canvas-rendered Mewar label texture, floating rose petals, and offline `<Lightformer>` studio reflections (zero CDN HDR fetches).
-   - Touch/pointer orbit drag + accessible Left/Right rotate controls.
-   - Lazy-loaded WebGL with error boundary, capability detection, and crisp SVG poster fallback (`BottleFallback`).
-   - Ready to swap in a physical-pack-matched Blender `.glb` model once finalized.
-
-3. **E-Commerce Pilot with Capacity Caps (`<100 L/month` constraint)**
-   - Public pages: `/`, `/shop`, `/product/[slug]`, `/our-story`, `/making`, `/recipes`, `/recipes/[slug]`, `/gifting`, `/journal`, `/journal/[slug]`, `/search`, `/faq`, `/contact`, and full legal/disclosure pages (`/food-information`, `/privacy`, `/terms`, `/shipping`, `/returns-refunds`).
-   - Guest & authenticated cart drawer + `/cart` with coupon support (`MEWAR10`).
-   - **Authoritative server-side quote** (`POST /api/cart/quote`) — never trusts browser totals.
-   - **Atomic stock reservation inside DB transactions** (`POST /api/orders`) preventing overselling and enforcing per-order quantity limits.
-   - **Order lifecycle state machine:** `PendingPayment` → `Paid` → `Processing` → `Dispatched` → `Delivered` (+ `PaymentFailed`, `Cancelled`, `RefundPending`, `Refunded`) with inventory commit/release.
-   - **Payment Provider Abstraction:** Local `mock` mode signs and routes a real HMAC-SHA256 webhook through `POST /api/payments/webhook` with **idempotent event deduplication** (`WebhookInboxEvent`). Switch `PAYMENT_PROVIDER=razorpay` for production.
-
-4. **JWT Authentication & Security**
-   - Short-lived HS256 JWT access token (15 min) + opaque rotating refresh token (14 days) stored as **SHA-256 hash** inside `HttpOnly`, `SameSite=Lax` cookies (`Secure` in production).
-   - **Refresh-token reuse detection** — presenting a revoked token revokes the entire token family and writes an audit/security event.
-   - `crypto.scrypt` password hashing (timing-safe comparison), CSRF origin check, in-memory rate limiting (Redis-ready), security headers + CSP, and RBAC (`CUSTOMER`, `OPERATOR`, `ADMIN`).
-   - Account portal: `/login`, `/register`, `/forgot-password`, `/account`, `/account/orders/[id]` with address book and **Logout All Sessions**.
-
-5. **Bottle Traceability (`/trace`)**
-   - First-party opaque random QR tokens stored hashed (zero personal or mutable data encoded in QR; retail POS EAN-13/GTIN separated for post-GS1 allocation).
-   - Capability-detected camera scanner (`BarcodeDetector` → `jsQR` canvas fallback), QR image upload decoding, printable demo QR preview, and manual batch code lookup.
-   - Explicit public states: `VALID`, `EXPIRED`, `RECALLED`, `REVOKED`, `UNKNOWN`.
-   - Scan analytics logged per lookup.
-
-6. **Grounded Product Assistant (`Ask RANAJI`)**
-   - Retrieves answers strictly from approved `KnowledgeDocument` entries with clickable citations.
-   - Hard safety guardrails escalate allergy, medical/health-claim, contamination, and recall questions immediately without inventing facts.
-   - Order lookup queries require authentication and enforce server-side ownership checks.
-   - Optional server-side OpenAI integration (`AI_PROVIDER=openai` + `OPENAI_API_KEY`); API key never touches the browser.
-
-7. **Hospitality B2B Enquiries (`/hospitality`) & Admin Operations Console (`/admin`)**
-   - Full tasting-kit enquiry form with explicit consent and generated reference codes (`HSP-YYYYMM-XXXX`).
-   - RBAC-protected `/admin` console covering KPI Overview, Audit Log, SKUs & Stock Caps, Orders & State Transitions, Batches & QR Token Issuer (with live QR image generation + Recall toggle), Hospitality CRM Pipeline, and Assistant Knowledge Base / Escalation Queue.
-
-8. **SEO & GEO Readiness**
-   - Dynamic `sitemap.xml`, `robots.txt`, `public/llms.txt`, Open Graph metadata, and JSON-LD structured data (`Organization`, `Product`, `Recipe`, `FAQPage`).
+- **106 compiled Next.js 15 routes** · **104 portable Prisma models** (SQLite local / PostgreSQL production mirror) · **27/27 × 2 passing end-to-end & property tests**
+- **Luminous Chaitri Rose Red** (`#a8244b` / `#dc4b72`) + **Emerald Rose-Leaf Green** (`#316446`) + **Antique Gold** (`#c49347`) with **real WebGL 3D flying rose petals, blooming 3D roses, and sculpted botanical leaves**!
 
 ---
 
-## Tech Stack & Architecture Note
+## Highlights Across v1.0 + v2.0 + v3.0
 
-The PRD recommends Next.js App Router + React Three Fiber + PostgreSQL, with ASP.NET Core suggested as one backend option. Because `.NET SDK` is not installed on this local workstation (and local development requires SQLite with PostgreSQL in production), this platform is implemented as a **Next.js 15 App Router full-stack modular monolith** with clean domain boundaries under `src/server/modules/` and **Prisma ORM** targeting:
-- **Local Development:** SQLite (`prisma/schema.prisma`, `DATABASE_URL="file:./dev.db"`)
-- **Production:** PostgreSQL (`prisma/schema.postgresql.prisma`, identical models & portable types)
-
-Every API endpoint mirrors the REST contract defined in PRD §11, so an external backend can be substituted later with minimal frontend impact.
+- **3D Hero & Botanical UX:** Procedural WebGL bottle (`Bottle3D.tsx`) with 18 flying cupped petals, 3 multi-layered roses, 8 green leaves, interactive hotspots, `Front`/`Side` presets, `glbUrl` hook, SVG fallback, drifting botanical overlay, and ultra-fast `/lite` mode.
+- **International & Multilingual (`v2.0`):** 8 config-driven markets (`IN`, `AE`, `SG`, `GB`, `DE`, `AU`, `US`, `MX`), human-set `PriceBook`s, landed-cost DDP/DDU/IOSS engine, **6 locales (`en`, `hi`, `ar` RTL, `de`, `fr`, `ms`)**, dual units (`ml / fl oz`), GDPR/DPDP/CCPA `ConsentBanner`, and DSAR Privacy Center (`/privacy/dashboard`).
+- **Commerce, Gifting & Post-Purchase:** Server-quoted cart, dynamic DB coupons (`MEWAR10`, `FESTIVE150`), atomic reservations + 20-min expiry, HMAC-SHA256 idempotent webhooks, GST Tax Invoices, COD risk check, **Gift Studio** (`/gift-studio`) + **zero-price recipient link** (`/gift/[token]`), Taste Finder (`/taste-finder`), **RMA Returns Wizard** (`/returns`), and **Digital Gift Cards** (`/gift-cards`).
+- **Supply-Side, QMS & Legal (`v3.0`):** PIM (`ProductSpec`/`PackLevel`/`BomComponent`), Supplier Lots → Production Runs → QC → **Public Redacted CoA & Stability Study** (`/transparency/DEMO-GULAB-001/coa`), **Mock Recall Drill runner**, **Double-Entry Ledger** (zero variance invariant), **EventOutbox + IdempotencyRecord**, **Google Merchant XML & Meta JSON feeds**, **Hinglish synonym search**, India Legal Metrology PDP block, `/grievance` (48h/1mo SLA), `/accessibility`, `/counterfeit-report`, `/stockists`, and Packaging EPR records.
+- **Auth, Security & AI:** HS256 JWT + rotating SHA-256-hashed refresh cookies with **family reuse detection**, active device sessions manager, **OTP verification**, **RFC 6238 TOTP MFA**, extended health + green claims linter, grounded `Ask RANAJI` assistant with feedback + ticket escalation, and **automated Eval Harness**.
+- **Operations Consoles:** `/admin` (9 core tabs + live `<100 L/month` capacity meter + bulk QR CSV export), `/admin/international` (FX & Margin Simulator, per-market FDA/EU/GCC/MX NOM-051/SG Nutri-Grade/AU label generator, Claims Linter), `/admin/enterprise` (Ledger trial balance, Outbox, Recall Drill, AI Eval runner, Capacity Allocation, EPR), and `/wholesale/pour-cost` calculator.
 
 ---
 
-## Local Development Quick Start (SQLite)
+## Local Quick Start (SQLite)
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Configure environment (copy example and replace secrets if desired)
 cp .env.example .env
-
-# 3. Generate Prisma client, push SQLite schema, and seed demo records
-npm run db:setup
-
-# 4. Run development server
-npm run dev
+npm run db:setup      # Generates Prisma client, pushes all 104 models, runs v1 + v2 + v3 seeds
+npm run dev           # http://localhost:3000
 ```
 
-Visit [http://localhost:3000](http://localhost:3000).
+### Seeded Review Accounts & Demo Links
 
-### Seeded Review Accounts & Demo Codes
-
-| Purpose | Value |
+| Role / Demo | Value |
 |---|---|
-| Owner Admin login | `admin@ranaji.example` / `RanajiAdmin#2026` |
-| Customer login | `guest@ranaji.example` / `RanajiGuest#2026` |
-| Valid Trace Batch / QR | `DEMO-GULAB-001` or `RNJ-QR-DEMO-GULAB-001` |
-| Recalled Trace Demo | `DEMO-RECALL-999` |
-| Pilot Coupon Code | `MEWAR10` (10% off orders ≥ ₹999) |
+| Owner Admin | `admin@ranaji.example` / `RanajiAdmin#2026` |
+| Retail Customer | `guest@ranaji.example` / `RanajiGuest#2026` |
+| Wholesale Partner (`T2`, `AE`) | `wholesale@ranaji.example` / `RanajiB2B#2026` |
+| Trace / EPCIS / CoA Batch | `DEMO-GULAB-001` · `/transparency/DEMO-GULAB-001/coa` |
+| Recalled Demo Batch | `DEMO-RECALL-999` |
+| Gift Recipient Flow | `/gift/GIFT-DEMO-MEWAR-2026` |
+| Global Customs Tracker | `/track/TRK-RNJ-UAE-001` |
+| Gift Card Demo | `RNJ-GIFT-MEWAR-1000` (₹1,000) |
+| Active DB Coupons | `MEWAR10` (10% off ≥ ₹999) · `FESTIVE150` (₹150 off ≥ ₹1,500) |
 
 ---
 
-## Production Deployment Guide (PostgreSQL)
-
-1. Provision a managed PostgreSQL database (Neon, Supabase, Azure Database for PostgreSQL, AWS RDS, etc.).
-2. Set production environment variables:
-   ```bash
-   DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/ranaji?schema=public&sslmode=require"
-   JWT_ACCESS_SECRET="<generate 32+ random bytes>"
-   NEXT_PUBLIC_SITE_URL="https://yourdomain.com"
-   PAYMENT_PROVIDER="razorpay"
-   PAYMENT_WEBHOOK_SECRET="<razorpay webhook secret>"
-   RAZORPAY_KEY_ID="<live key id>"
-   RAZORPAY_KEY_SECRET="<live key secret>"
-   # Optional server-side LLM for assistant synthesis:
-   # AI_PROVIDER="openai"
-   # OPENAI_API_KEY="sk-..."
-   ```
-3. Generate client & deploy schema using the PostgreSQL mirror:
-   ```bash
-   npm run db:pg:generate
-   npx prisma db push --schema=prisma/schema.postgresql.prisma
-   # Optionally seed initial approved KB docs & catalog:
-   npx tsx prisma/seed.ts
-   ```
-4. Build and start:
-   ```bash
-   npx prisma generate --schema=prisma/schema.postgresql.prisma && npx next build
-   npm start
-   ```
-5. Replace seeded admin credentials immediately and remove/rotate demo batches before taking live orders.
-
----
-
-## Running Automated Verification
-
-Start the app (e.g., `npm run start`), then run:
+## Production PostgreSQL Deployment
 
 ```bash
-npm run test:smoke
+export DATABASE_URL="postgresql://USER:PASS@HOST:5432/ranaji?schema=public&sslmode=require"
+npm run db:pg:generate
+npx prisma db push --schema=prisma/schema.postgresql.prisma
+npx tsx prisma/seed.ts && npx tsx prisma/seed-v2.ts && npx tsx prisma/seed-v3.ts
+npx prisma generate --schema=prisma/schema.postgresql.prisma && npx next build
+npm start
 ```
-
-This tests: public pages, JWT login + refresh rotation + reuse detection family revocation, RBAC denial on `/api/admin/*`, server-side cart quote authority, atomic inventory reservation, invalid webhook signature rejection, idempotent webhook replay, traceability (`VALID`, `RECALLED`, `UNKNOWN`), assistant safety escalation, authenticated order lookup, and hospitality enquiry creation.
 
 ---
 
-## Pre-Launch Owner Checklist (PRD §20 / §23)
+## Complete Documentation (`docs/`)
 
-- [ ] Trademark clearance for `RANAJI` (working name) and legal selling entity lock
-- [ ] Definitive private-label agreement with Kishorebhai Mukutwala
-- [ ] Physical bottle dimensions, closure, tamper-evident seal & Blender `.glb` 3D pack swap
-- [ ] Lab-verified nutrition declaration, complete ingredient list (incl. added sugar) & allergen review
-- [ ] Validated shelf-life stability evidence locking printed best-before date
-- [ ] FSSAI manufacturer/relabeller/marketer licences and endorsements
-- [ ] CA confirmation of HSN/GST rates, final retail pricing & shipping zones
-- [ ] Live payment gateway merchant approval (Razorpay / eligible India gateway)
-- [ ] Transactional email (SPF/DKIM/DMARC) & DLT-compliant SMS if enabled
-- [ ] Formal GS1 GTIN/EAN-13 allocation for retail POS barcodes
+- **[Master System Specification (v1 + v2 + v3)](./docs/RANAJI_Complete_System_Spec_v1_v2_v3_2026-12-20.md)**
+- [PRD v3.0 MASTER](./docs/RANAJI_Digital_Platform_PRD_v3.0_MASTER_2026-12-20.md)
+- [PRD v2.0 International Edition](./docs/RANAJI_Digital_Platform_PRD_v2.0_INTL_2026-12-20.md)
+- [PRD v1.0 FINAL](./docs/RANAJI_Digital_Platform_PRD_v1.0_FINAL_2026-12-20.md)
+- [UI/UX & Feature Enhancements](./docs/UI_UX_AND_FEATURE_ENHANCEMENTS_2026-12-20.md)

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ranaji.example/design-tokens/v3.0",
+  "brand": "RANAJI — Chaitri Gulab (Luminous Rose-Red Botanical Edition)",
+  "color": {
+    "light": {
+      "surface/base": "#fff8f7",
+      "surface/raised": "#fffdfd",
+      "surface/cream": "#faeef0",
+      "brand/primary": "#a8244b",
+      "brand/deep": "#7a1836",
+      "accent/rose": "#dc4b72",
+      "accent/rose-soft": "#f5b3c4",
+      "botanical/leaf": "#316446",
+      "botanical/leaf-soft": "#58946e",
+      "accent/gold-decor": "#c49347",
+      "accent/gold-text": "#8a6022",
+      "ink/primary": "#2a181e",
+      "ink/secondary": "#6c515a",
+      "border/line": "#eed8dc"
+    },
+    "dark": {
+      "surface/base": "#1c0b13",
+      "surface/raised": "#29111d",
+      "brand/primary": "#f084a1",
+      "accent/gold": "#e0b66c",
+      "botanical/leaf": "#6fb289",
+      "ink/primary": "#fdf0f3",
+      "ink/secondary": "#dfb8c4"
+    }
+  },
+  "spacingPt": [4, 8, 12, 16, 24, 32, 48, 64, 96],
+  "radiusPx": { "sm": 2, "card": 6, "sheet": 16, "pill": 999 },
+  "motionMs": { "instant": 120, "fast": 200, "base": 320, "story": 480 }
+}

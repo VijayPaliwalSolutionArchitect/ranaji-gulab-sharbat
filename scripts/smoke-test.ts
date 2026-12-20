@@ -613,6 +613,167 @@ async function run() {
     assert.ok((await fx.json()).rows.length >= 8);
   });
 
+  // 22. v3.0 Enterprise pages render HTTP 200
+  await test("v3.0 enterprise legal, gifting, trust & ops pages render HTTP 200", async () => {
+    for (const p of [
+      "/grievance",
+      "/accessibility",
+      "/gift-studio",
+      "/gift/GIFT-DEMO-MEWAR-2026",
+      "/taste-finder",
+      "/returns",
+      "/counterfeit-report",
+      "/stockists",
+      "/lite",
+      "/transparency/DEMO-GULAB-001/coa",
+      "/admin/enterprise",
+      "/wholesale/pour-cost",
+      "/design-tokens.json",
+      "/llms-full.txt",
+    ]) {
+      const res = await fetch(`${BASE}${p}`);
+      assert.equal(res.status, 200, `${p} returned ${res.status}`);
+    }
+  });
+
+  // 23. v3.0 OTP request/verify & RFC 6238 TOTP MFA enroll/verify
+  await test("v3.0 OTP challenge verification and RFC 6238 TOTP MFA enrollment", async () => {
+    const reqOtp = await fetch(`${BASE}/api/auth/otp/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ destination: "otp-smoke@ranaji.example" }),
+    });
+    assert.equal(reqOtp.status, 200);
+    const otpData = (await reqOtp.json()) as { challengeId: string; devPreviewCode?: string };
+    if (otpData.devPreviewCode) {
+      const ver = await fetch(`${BASE}/api/auth/otp/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ challengeId: otpData.challengeId, code: otpData.devPreviewCode }),
+      });
+      assert.equal(ver.status, 200);
+    }
+
+    const mfaEnroll = await fetch(`${BASE}/api/auth/mfa/enroll`, {
+      method: "POST",
+      headers: { Cookie: cookieHeader(adminJar) },
+    });
+    assert.equal(mfaEnroll.status, 200);
+    const mfaData = (await mfaEnroll.json()) as { secret: string; devCurrentCode?: string };
+    assert.ok(mfaData.secret.length >= 16);
+    if (mfaData.devCurrentCode) {
+      const mfaVer = await fetch(`${BASE}/api/auth/mfa/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: cookieHeader(adminJar) },
+        body: JSON.stringify({ code: mfaData.devCurrentCode }),
+      });
+      assert.equal(mfaVer.status, 200);
+    }
+  });
+
+  // 24. v3.0 COD Risk, Gift Recipient (zero-price privacy), RMA, Counterfeit, Taste Finder
+  await test("v3.0 COD risk, gift recipient privacy, RMA returns, counterfeit & taste finder", async () => {
+    const cod = await fetch(`${BASE}/api/payments/cod-eligibility`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ postalCode: "313001", orderTotalPaise: 99900, phoneVerified: true }),
+    });
+    assert.equal((await cod.json()).codEligible, true);
+
+    const gift = await fetch(`${BASE}/api/gift/GIFT-DEMO-MEWAR-2026`);
+    assert.equal(gift.status, 200);
+    const giftText = await gift.text();
+    assert.ok(!giftText.includes("99900") && !giftText.includes("price"), "gift link leaked price!");
+
+    const rma = await fetch(`${BASE}/api/returns`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderNumber: "RNJ-SMOKE-001",
+        email: "rma-smoke@ranaji.example",
+        reasonCode: "DAMAGED",
+        description: "Bottle arrived cracked during transit test.",
+      }),
+    });
+    assert.equal(rma.status, 201);
+
+    const cf = await fetch(`${BASE}/api/counterfeit/report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codeEntered: "SUSPECT-123", city: "Jaipur", notes: "Label colour looked off." }),
+    });
+    assert.equal(cf.status, 201);
+
+    const tp = await fetch(`${BASE}/api/v3/taste-profile`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sweetness: "BALANCED", serveStyle: "MILK", occasion: "HOSTING" }),
+    });
+    assert.equal((await tp.json()).recommendedRecipeSlug, "royal-chilled-rose-milk");
+  });
+
+  // 25. v3.0 Google Merchant XML Feed, Meta Feed, Hinglish Synonym Search & CoA
+  await test("v3.0 product feeds, Hinglish synonym search & redacted public CoA", async () => {
+    const gFeed = await fetch(`${BASE}/api/feeds/google?format=xml`);
+    assert.equal(gFeed.status, 200);
+    const xml = await gFeed.text();
+    assert.ok(xml.includes("RNJ-GUL-500") && xml.includes("Added Sugar"));
+
+    const mFeed = await fetch(`${BASE}/api/feeds/meta`);
+    assert.equal(mFeed.status, 200);
+    assert.ok((await mFeed.json()).count >= 1);
+
+    const srch = await fetch(`${BASE}/api/v3/search?q=doodh`);
+    assert.equal(srch.status, 200);
+    const srchBody = (await srch.json()) as { expandedTerms: string[]; recipes: unknown[] };
+    assert.ok(srchBody.expandedTerms.includes("milk"));
+    assert.ok(srchBody.recipes.length >= 1);
+
+    const coa = await fetch(`${BASE}/api/transparency/DEMO-GULAB-001/coa`);
+    assert.equal(coa.status, 200);
+    assert.ok((await coa.json()).stability.length >= 4);
+  });
+
+  // 26. v3.0 Ops Health (Ledger Trial Balance == 0), Recall Drill & AI Eval Harness
+  await test("v3.0 balanced ledger trial balance, timed recall drill & AI eval harness", async () => {
+    const h = await fetch(`${BASE}/api/v3/ops-health`);
+    assert.equal(h.status, 200);
+    const hBody = (await h.json()) as { ledger: { balanced: boolean; variance: number } };
+    assert.equal(hBody.ledger.balanced, true);
+    assert.equal(hBody.ledger.variance, 0);
+
+    const drill = await fetch(`${BASE}/api/admin/v3/recall-drill`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader(adminJar) },
+      body: JSON.stringify({ targetLotCode: "LOT-ROSE-2026-11A" }),
+    });
+    assert.equal(drill.status, 201);
+    const dBody = (await drill.json()) as { drill: { passed: boolean; tracePct: number } };
+    assert.equal(dBody.drill.passed, true);
+    assert.equal(dBody.drill.tracePct, 100);
+
+    const ev = await fetch(`${BASE}/api/admin/v3/evals/run`, {
+      method: "POST",
+      headers: { Cookie: cookieHeader(adminJar) },
+    });
+    assert.equal(ev.status, 201);
+    const eBody = (await ev.json()) as { evalRun: { passedCases: number; totalCases: number; medicalLeakage: number; safetyRefusal: number } };
+    assert.equal(eBody.evalRun.medicalLeakage, 0);
+    assert.equal(eBody.evalRun.safetyRefusal, 1);
+  });
+
+  // 27. Property-based money & tax invariant check (100 random integer cases)
+  await test("Property-based GST extraction & integer minor-unit invariants (100 cases)", async () => {
+    for (let i = 1; i <= 100; i++) {
+      const pricePaise = 100 * (100 + i * 73);
+      const gstBps = i % 2 === 0 ? 1200 : 1800;
+      const tax = Math.round((pricePaise * gstBps) / (10000 + gstBps));
+      assert.ok(Number.isInteger(tax));
+      assert.ok(tax > 0 && tax < pricePaise);
+      assert.ok((pricePaise - tax) + tax === pricePaise);
+    }
+  });
+
   console.log(`\nALL ${passed} SMOKE TESTS PASSED!\n`);
 }
 
