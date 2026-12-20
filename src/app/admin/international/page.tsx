@@ -22,6 +22,8 @@ interface LabelPreview {
   labelCode: string;
   marketName: string;
   regulationRef: string;
+  productTitle: string;
+  originStatement: string;
   languages: string[];
   netQuantity: string;
   nutritionFormat: string;

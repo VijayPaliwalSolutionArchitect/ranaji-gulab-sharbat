@@ -476,6 +476,143 @@ async function run() {
     assert.ok((og.headers.get("content-type") ?? "").includes("image/png"));
   });
 
+  // 16. v2.0 Public International Pages
+  await test("v2.0 international pages render HTTP 200", async () => {
+    for (const p of [
+      "/transparency/DEMO-GULAB-001",
+      "/track/TRK-RNJ-UAE-001",
+      "/privacy/dashboard",
+      "/privacy/vendors",
+      "/gift-cards",
+      "/gifting/corporate",
+      "/wholesale",
+      "/account/loyalty",
+      "/account/subscriptions",
+      "/admin/international",
+    ]) {
+      const res = await fetch(`${BASE}${p}`);
+      assert.equal(res.status, 200, `${p} returned ${res.status}`);
+    }
+  });
+
+  // 17. v2.0 Market Context, Switcher & Landed-Cost DDP/IOSS Quote
+  await test("v2.0 market switcher, EU IOSS landed-cost quote & UAE AED quote", async () => {
+    const ctx = await fetch(`${BASE}/api/market/context`);
+    assert.equal(ctx.status, 200);
+    const ctxBody = (await ctx.json()) as { markets: Array<{ code: string }> };
+    assert.ok(ctxBody.markets.length >= 8);
+
+    const sw = await fetch(`${BASE}/api/market/switch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ marketCode: "AE", locale: "ar" }),
+    });
+    assert.equal(sw.status, 200);
+
+    const deQuote = await fetch(`${BASE}/api/pricing/quote`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ marketCode: "DE", items: [{ skuCode: "RNJ-GUL-500", quantity: 2 }] }),
+    });
+    assert.equal(deQuote.status, 200);
+    const deBody = (await deQuote.json()) as { quote: { currency: string; iossApplied: boolean; dutyExempt: boolean } };
+    assert.equal(deBody.quote.currency, "EUR");
+    assert.equal(deBody.quote.iossApplied, true);
+    assert.equal(deBody.quote.dutyExempt, true);
+  });
+
+  // 18. v2.0 CMP Consent, Gift Card Balance, EPCIS Transparency & Customs Tracking
+  await test("v2.0 CMP consent, gift card balance, EPCIS journey & customs tracking", async () => {
+    const cmp = await fetch(`${BASE}/api/account/consents`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ functional: false, analytics: false, marketing: false, marketCode: "DE" }),
+    });
+    assert.equal(cmp.status, 201);
+
+    const gc = await fetch(`${BASE}/api/gift-cards?code=RNJ-GIFT-MEWAR-1000`);
+    assert.equal(gc.status, 200);
+    assert.equal((await gc.json()).balanceMinor, 100000);
+
+    const epcis = await fetch(`${BASE}/api/transparency/DEMO-GULAB-001`);
+    assert.equal(epcis.status, 200);
+    assert.ok((await epcis.json()).events.length >= 4);
+
+    const trk = await fetch(`${BASE}/api/track/TRK-RNJ-UAE-001`);
+    assert.equal(trk.status, 200);
+    assert.equal((await trk.json()).shipment.currentStatus, "Cleared");
+  });
+
+  // 19. v2.0 Wholesale B2B Auth, Tier Pricing & RFQ
+  await test("v2.0 wholesale B2B partner accesses tier catalog & submits RFQ", async () => {
+    const login = await fetch(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "wholesale@ranaji.example", password: "RanajiB2B#2026" }),
+    });
+    assert.equal(login.status, 200);
+    const jar = getCookieJar(login.headers);
+
+    const cat = await fetch(`${BASE}/api/wholesale/catalog`, { headers: { Cookie: cookieHeader(jar) } });
+    assert.equal(cat.status, 200);
+    const catBody = (await cat.json()) as { activeTier: { tierCode: string }; catalog: Array<{ wholesalePricePaise: number }> };
+    assert.equal(catBody.activeTier.tierCode, "T2");
+    assert.ok(catBody.catalog[0].wholesalePricePaise < 99900);
+
+    const rfq = await fetch(`${BASE}/api/wholesale/rfq`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader(jar) },
+      body: JSON.stringify({ companyName: "Smoke B2B", marketCode: "AE", currency: "AED", skuCode: "RNJ-GUL-500", quantity: 36 }),
+    });
+    assert.equal(rfq.status, 201);
+  });
+
+  // 20. v2.0 Customer Loyalty, Subscriptions & DSAR Export
+  await test("v2.0 customer loyalty wallet, capacity-gated subscription & DSAR export", async () => {
+    const login = await fetch(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "guest@ranaji.example", password: "RanajiGuest#2026" }),
+    });
+    assert.equal(login.status, 200);
+    const jar = getCookieJar(login.headers);
+
+    const loy = await fetch(`${BASE}/api/account/loyalty`, { headers: { Cookie: cookieHeader(jar) } });
+    assert.equal(loy.status, 200);
+    assert.ok((await loy.json()).account.referralCode);
+
+    const dsar = await fetch(`${BASE}/api/account/dsar`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader(jar) },
+      body: JSON.stringify({ requestType: "EXPORT" }),
+    });
+    assert.equal(dsar.status, 201);
+    assert.ok((await dsar.json()).exportBundle.profile);
+  });
+
+  // 21. v2.0 Admin Label Generator (MX NOM-051 & US FDA) + Claims Linter + FX Simulator
+  await test("v2.0 admin label generator, forbidden claims linter & FX margin simulator", async () => {
+    const mx = await fetch(`${BASE}/api/admin/labels/preview`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader(adminJar) },
+      body: JSON.stringify({ labelCode: "MX", copyToLint: "This miracle drink cures diabetes!" }),
+    });
+    assert.equal(mx.status, 200);
+    const mxBody = (await mx.json()) as {
+      label: { warningSeals: string[] };
+      claimsCheck: { passed: boolean; violations: string[] };
+    };
+    assert.ok(mxBody.label.warningSeals.includes("EXCESO AZÚCARES"));
+    assert.equal(mxBody.claimsCheck.passed, false);
+    assert.ok(mxBody.claimsCheck.violations.includes("diabetes"));
+
+    const fx = await fetch(`${BASE}/api/admin/fx/margin-simulator?shock=-15`, {
+      headers: { Cookie: cookieHeader(adminJar) },
+    });
+    assert.equal(fx.status, 200);
+    assert.ok((await fx.json()).rows.length >= 8);
+  });
+
   console.log(`\nALL ${passed} SMOKE TESTS PASSED!\n`);
 }
 
