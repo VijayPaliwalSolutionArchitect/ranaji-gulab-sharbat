@@ -17,6 +17,7 @@ import {
 import { useApp } from "@/components/AppProviders";
 import { getDictionary } from "@/lib/i18n";
 import { CommandSearch } from "@/components/CommandSearch";
+import { MarketSwitcher } from "@/components/MarketSwitcher";
 
 export function SiteHeader() {
   const { theme, toggleTheme, locale, setLocale, cartCount, setCartOpen, user } = useApp();
@@ -72,6 +73,7 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2">
             <CommandSearch />
+            <MarketSwitcher />
             <Link
               href="/search"
               aria-label="Search"

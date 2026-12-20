@@ -64,6 +64,9 @@ export function SiteFooter() {
               <li><Link href="/shop" className="hover:text-white">Shop Collection</Link></li>
               <li><Link href="/recipes" className="hover:text-white">Serving Rituals & Recipes</Link></li>
               <li><Link href="/gifting" className="hover:text-white">Mewar Gifting</Link></li>
+              <li><Link href="/gifting/corporate" className="hover:text-white">Corporate Gifting</Link></li>
+              <li><Link href="/gift-cards" className="hover:text-white">Digital Gift Cards</Link></li>
+              <li><Link href="/wholesale" className="hover:text-white">Wholesale Portal (B2B)</Link></li>
               <li><Link href="/journal" className="hover:text-white">Journal</Link></li>
             </ul>
           </div>
@@ -74,6 +77,10 @@ export function SiteFooter() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-xs text-[#d6c2b2]">
               <li><Link href="/trace" className="hover:text-white">Trace Your Bottle</Link></li>
+              <li><Link href="/transparency/DEMO-GULAB-001" className="hover:text-white">Batch Journey (EPCIS)</Link></li>
+              <li><Link href="/track/TRK-RNJ-UAE-001" className="hover:text-white">Global Customs Tracker</Link></li>
+              <li><Link href="/privacy/dashboard" className="hover:text-white">Privacy &amp; DSAR Center</Link></li>
+              <li><Link href="/privacy/vendors" className="hover:text-white">Vendor Register</Link></li>
               <li><Link href="/hospitality" className="hover:text-white">Hospitality Enquiries</Link></li>
               <li>
                 <button

@@ -122,6 +122,9 @@ export default function AccountPage() {
           <p className="mt-1 text-xs text-[var(--ink-secondary)]">{user.email}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/account/loyalty" className="btn-outline !py-2">Mewar Circle</Link>
+          <Link href="/account/subscriptions" className="btn-outline !py-2">Subscriptions</Link>
+          <Link href="/privacy/dashboard" className="btn-outline !py-2">Privacy / DSAR</Link>
           {["ADMIN", "OPERATOR"].includes(user.role) && (
             <Link href="/admin" className="btn-gold">
               Admin Console

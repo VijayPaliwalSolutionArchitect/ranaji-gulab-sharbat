@@ -468,6 +468,12 @@ export default function AdminDashboardPage() {
           <h1 className="font-editorial mt-1 text-5xl text-[var(--wine)]">RANAJI Admin</h1>
         </div>
         <div className="flex flex-wrap gap-1.5">
+          <Link
+            href="/admin/international"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--gold)] bg-[var(--bg-cream)] px-3 py-2 text-[10px] font-semibold tracking-wider text-[var(--wine)] uppercase hover:border-[var(--rose)]"
+          >
+            🌍 International Hub →
+          </Link>
           {tabs.map((t) => (
             <button
               key={t.id}

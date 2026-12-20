@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CartDrawer } from "@/components/CartDrawer";
 import { AssistantWidget } from "@/components/AssistantWidget";
+import { ConsentBanner } from "@/components/ConsentBanner";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteFooter />
           <CartDrawer />
           <AssistantWidget />
+          <ConsentBanner />
         </AppProviders>
       </body>
     </html>
