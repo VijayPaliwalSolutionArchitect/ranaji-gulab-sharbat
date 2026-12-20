@@ -1,0 +1,47 @@
+name: CI Quality Gate
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    name: Typecheck, Dual-Schema & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      DATABASE_URL: "file:./prisma/dev.db"
+      JWT_SECRET: "ci-only-ephemeral-jwt-secret-change-in-prod-2026"
+      WEBHOOK_SECRET: "ci-only-ephemeral-webhook-secret-change-in-prod-2026"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate SQLite Prisma Client
+        run: npm run db:generate
+
+      - name: Validate PostgreSQL mirror schema
+        run: npx prisma validate --schema=prisma/schema.postgresql.prisma
+
+      - name: Run TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Setup & seed local SQLite database
+        run: npm run db:setup
+
+      - name: Build Next.js 15 application
+        run: npm run build
