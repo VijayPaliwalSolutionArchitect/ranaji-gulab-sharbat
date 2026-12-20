@@ -24,6 +24,14 @@ const FORBIDDEN_CLAIMS = [
   "weight loss",
   "anti-aging",
   "detox",
+  // v3.0 extended green / natural / organic claims (require ComplianceDocument certificate!)
+  "organic",
+  "eco-friendly",
+  "carbon neutral",
+  "100% natural",
+  "chemical-free",
+  "zero sugar",
+  "sugar free",
 ];
 
 export function lintMarketingClaims(text: string): {
