@@ -568,3 +568,414 @@ model SupportTicket {
 
   @@index([status, createdAt])
 }
+
+// =====================================================================
+// v2.0 INTERNATIONAL EDITION EXTENSIONS (32 -> 58 MODELS)
+// =====================================================================
+
+model MarketProfile {
+  id                   String   @id @default(cuid())
+  code                 String   @unique
+  name                 String
+  flag                 String   @default("🌍")
+  defaultLocale        String   @default("en")
+  supportedLocalesJson String   @default("[\"en\"]")
+  direction            String   @default("ltr")
+  currency             String   @default("INR")
+  currencySymbol       String   @default("₹")
+  minorUnits           Int      @default(2)
+  taxModel             String   @default("INCLUSIVE")
+  taxLabel             String   @default("GST")
+  unitSystem           String   @default("METRIC")
+  dateFormat           String   @default("DD/MM/YYYY")
+  incotermDefault      String   @default("DDP")
+  paymentMethodsJson   String   @default("[\"razorpay\"]")
+  labelProfileCode     String   @default("IN")
+  warehouseCode        String   @default("IN-NTD")
+  importRestricted     Boolean  @default(false)
+  restrictionNote      String?
+  isActive             Boolean  @default(true)
+  softLaunch           Boolean  @default(false)
+  rolloutPhase         String   @default("P0")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model PriceBook {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  marketCode  String
+  channel     String           @default("D2C")
+  currency    String
+  description String
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  entries     PriceBookEntry[]
+}
+
+model PriceBookEntry {
+  id             String    @id @default(cuid())
+  priceBookId    String
+  skuCode        String
+  amountMinor    Int
+  compareAtMinor Int?
+  priceBook      PriceBook @relation(fields: [priceBookId], references: [id], onDelete: Cascade)
+
+  @@unique([priceBookId, skuCode])
+}
+
+model FxRate {
+  id            String   @id @default(cuid())
+  baseCurrency  String   @default("INR")
+  quoteCurrency String   @unique
+  rate          Float
+  source        String   @default("seed-reference")
+  fetchedAt     DateTime @default(now())
+}
+
+model TaxRule {
+  id                 String  @id @default(cuid())
+  marketCode         String  @unique
+  taxName            String
+  rateBps            Int
+  iossEligible       Boolean @default(false)
+  iossThresholdMinor Int?
+  nexusNote          String?
+}
+
+model DutyRate {
+  id             String  @id @default(cuid())
+  marketCode     String
+  hsCode         String  @default("2106")
+  rateBps        Int     @default(0)
+  deMinimisMinor Int     @default(0)
+  notes          String?
+
+  @@unique([marketCode, hsCode])
+}
+
+model ShippingZone {
+  id              String @id @default(cuid())
+  marketCode      String @unique
+  carrierName     String
+  baseFeeMinor    Int
+  freeAboveMinor  Int
+  etaLabel        String
+  warehouseCode   String
+  importRuleState String @default("ALLOWED")
+}
+
+model LabelProfile {
+  id                  String   @id @default(cuid())
+  code                String   @unique
+  marketName          String
+  regulationRef       String
+  languagesJson       String
+  nutritionFormat     String
+  allergenRule        String
+  sugarWarningLabel   String?
+  certBadgesJson      String   @default("[]")
+  operatorAddressNote String
+  updatedAt           DateTime @updatedAt
+}
+
+model ComplianceDocument {
+  id          String    @id @default(cuid())
+  marketCode  String
+  docType     String
+  title       String
+  authority   String
+  referenceNo String?
+  status      String    @default("PENDING")
+  expiresAt   DateTime?
+  publicBadge Boolean   @default(false)
+  badgeLabel  String?
+  createdAt   DateTime  @default(now())
+}
+
+model ConsentRecord {
+  id            String   @id @default(cuid())
+  sessionKey    String
+  userId        String?
+  marketCode    String   @default("IN")
+  policyVersion String   @default("v2.0")
+  necessary     Boolean  @default(true)
+  functional    Boolean  @default(false)
+  analytics     Boolean  @default(false)
+  marketing     Boolean  @default(false)
+  ipHash        String?
+  capturedAt    DateTime @default(now())
+
+  @@index([sessionKey])
+}
+
+model DsarRequest {
+  id            String    @id @default(cuid())
+  referenceCode String    @unique
+  userId        String?
+  email         String
+  marketCode    String    @default("IN")
+  requestType   String
+  status        String    @default("RECEIVED")
+  slaDueAt      DateTime
+  notes         String?
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+}
+
+model RetentionPolicy {
+  id            String @id @default(cuid())
+  entityName    String @unique
+  retentionDays Int
+  action        String @default("ANONYMIZE")
+  legalBasis    String
+}
+
+model Warehouse {
+  id        String  @id @default(cuid())
+  code      String  @unique
+  name      String
+  country   String
+  city      String
+  role      String
+  isActive  Boolean @default(true)
+  capacityL Int     @default(100)
+}
+
+model Shipment {
+  id             String   @id @default(cuid())
+  trackingCode   String   @unique
+  orderNumber    String
+  marketCode     String   @default("IN")
+  warehouseCode  String   @default("IN-NTD")
+  carrier        String
+  incoterm       String   @default("DDP")
+  currentStatus  String   @default("LabelCreated")
+  milestonesJson String   @default("[]")
+  etaLabel       String?
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+}
+
+model CustomsDocument {
+  id                 String   @id @default(cuid())
+  orderNumber        String
+  docType            String
+  hsCode             String   @default("2106")
+  iossNumber         String?
+  declaredValueMinor Int
+  currency           String
+  status             String   @default("GENERATED")
+  createdAt          DateTime @default(now())
+}
+
+model Refund {
+  id              String   @id @default(cuid())
+  orderNumber     String
+  paymentId       String?
+  amountMinor     Int
+  currency        String
+  fxVarianceMinor Int      @default(0)
+  reason          String
+  status          String   @default("REQUESTED")
+  createdAt       DateTime @default(now())
+}
+
+model Dispute {
+  id          String   @id @default(cuid())
+  orderNumber String
+  provider    String   @default("stripe")
+  reasonCode  String
+  amountMinor Int
+  currency    String
+  status      String   @default("OPEN")
+  evidenceUrl String?
+  createdAt   DateTime @default(now())
+}
+
+model LoyaltyAccount {
+  id           String               @id @default(cuid())
+  userId       String               @unique
+  points       Int                  @default(0)
+  lifetimePts  Int                  @default(0)
+  tier         String               @default("SILVER")
+  referralCode String               @unique
+  updatedAt    DateTime             @updatedAt
+  txns         LoyaltyTransaction[]
+}
+
+model LoyaltyTransaction {
+  id          String         @id @default(cuid())
+  accountId   String
+  deltaPoints Int
+  reason      String
+  referenceId String?
+  createdAt   DateTime       @default(now())
+  account     LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+}
+
+model Referral {
+  id           String   @id @default(cuid())
+  referrerCode String
+  refereeEmail String
+  status       String   @default("PENDING")
+  rewardPoints Int      @default(150)
+  createdAt    DateTime @default(now())
+}
+
+model AffiliatePartner {
+  id              String @id @default(cuid())
+  code            String @unique
+  name            String
+  email           String
+  commissionBps   Int    @default(1000)
+  attributedMinor Int    @default(0)
+  currency        String @default("INR")
+  status          String @default("ACTIVE")
+}
+
+model GiftCard {
+  id             String                @id @default(cuid())
+  code           String                @unique
+  currency       String                @default("INR")
+  initialMinor   Int
+  balanceMinor   Int
+  recipientEmail String?
+  message        String?
+  status         String                @default("ACTIVE")
+  createdAt      DateTime              @default(now())
+  txns           GiftCardTransaction[]
+}
+
+model GiftCardTransaction {
+  id         String   @id @default(cuid())
+  giftCardId String
+  deltaMinor Int
+  reason     String
+  createdAt  DateTime @default(now())
+  giftCard   GiftCard @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+}
+
+model NotificationPreference {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  emailOrder     Boolean @default(true)
+  emailMarketing Boolean @default(false)
+  whatsappOptIn  Boolean @default(false)
+  pushOptIn      Boolean @default(false)
+  quietHoursUtc  String  @default("17:30-02:30")
+}
+
+model Subscription {
+  id             String             @id @default(cuid())
+  referenceCode  String             @unique
+  userId         String
+  marketCode     String             @default("IN")
+  currency       String             @default("INR")
+  intervalDays   Int                @default(30)
+  discountBps    Int                @default(1000)
+  status         String             @default("ACTIVE")
+  nextChargeAt   DateTime
+  dunningAttempt Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  items          SubscriptionItem[]
+}
+
+model SubscriptionItem {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  skuCode        String
+  productName    String
+  quantity       Int          @default(1)
+  unitPriceMinor Int
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+}
+
+model WholesaleAccount {
+  id               String   @id @default(cuid())
+  userId           String?
+  companyName      String
+  contactEmail     String   @unique
+  country          String
+  taxId            String?
+  tierCode         String   @default("T1")
+  netTermsDays     Int      @default(30)
+  creditLimitMinor Int      @default(25000000)
+  currency         String   @default("INR")
+  status           String   @default("APPROVED")
+  createdAt        DateTime @default(now())
+}
+
+model B2bPriceTier {
+  id          String @id @default(cuid())
+  tierCode    String @unique
+  label       String
+  discountBps Int
+  moqUnits    Int    @default(12)
+}
+
+model Rfq {
+  id               String    @id @default(cuid())
+  referenceCode    String    @unique
+  accountEmail     String
+  companyName      String
+  marketCode       String
+  currency         String
+  status           String    @default("ENQUIRY")
+  notes            String?
+  quotedTotalMinor Int?
+  createdAt        DateTime  @default(now())
+  lines            RfqLine[]
+}
+
+model RfqLine {
+  id       String @id @default(cuid())
+  rfqId    String
+  skuCode  String
+  quantity Int
+  rfq      Rfq    @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+}
+
+model ReviewMedia {
+  id        String   @id @default(cuid())
+  reviewId  String
+  mediaUrl  String
+  mediaType String   @default("IMAGE")
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+}
+
+model Experiment {
+  id           String   @id @default(cuid())
+  key          String   @unique
+  name         String
+  variantsJson String   @default("[\"A\",\"B\"]")
+  status       String   @default("RUNNING")
+  guardrail    String   @default("CWV & CVR")
+  createdAt    DateTime @default(now())
+}
+
+model ExperimentAssignment {
+  id            String   @id @default(cuid())
+  experimentKey String
+  subjectKey    String
+  variant       String
+  assignedAt    DateTime @default(now())
+
+  @@unique([experimentKey, subjectKey])
+}
+
+model SupplyChainEvent {
+  id            String   @id @default(cuid())
+  batchCode     String
+  eventType     String
+  location      String
+  warehouseCode String?
+  marketCode    String   @default("IN")
+  actor         String
+  summary       String
+  eventTime     DateTime @default(now())
+
+  @@index([batchCode, eventTime])
+}

@@ -561,3 +561,414 @@ model SupportTicket {
 
   @@index([status, createdAt])
 }
+
+// =====================================================================
+// v2.0 INTERNATIONAL EDITION EXTENSIONS (32 -> 58 MODELS)
+// =====================================================================
+
+model MarketProfile {
+  id                  String   @id @default(cuid())
+  code                String   @unique // IN | AE | SA | SG | MY | GB | DE | FR | AU | US | CA | MX
+  name                String
+  flag                String   @default("🌍")
+  defaultLocale       String   @default("en")
+  supportedLocalesJson String  @default("[\"en\"]")
+  direction           String   @default("ltr") // ltr | rtl
+  currency            String   @default("INR")
+  currencySymbol      String   @default("₹")
+  minorUnits          Int      @default(2)
+  taxModel            String   @default("INCLUSIVE") // INCLUSIVE | EXCLUSIVE
+  taxLabel            String   @default("GST")
+  unitSystem          String   @default("METRIC") // METRIC | DUAL_US
+  dateFormat          String   @default("DD/MM/YYYY")
+  incotermDefault     String   @default("DDP") // DDP | DDU | DOMESTIC
+  paymentMethodsJson  String   @default("[\"razorpay\"]")
+  labelProfileCode    String   @default("IN")
+  warehouseCode       String   @default("IN-NTD")
+  importRestricted    Boolean  @default(false)
+  restrictionNote     String?
+  isActive            Boolean  @default(true)
+  softLaunch          Boolean  @default(false)
+  rolloutPhase        String   @default("P0") // P0 | P1 | P2 | P3 | P4
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model PriceBook {
+  id          String   @id @default(cuid())
+  code        String   @unique // e.g. IN-D2C, AE-D2C, GB-D2C, US-D2C, B2B-T2
+  marketCode  String
+  channel     String   @default("D2C") // D2C | B2B
+  currency    String
+  description String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  entries     PriceBookEntry[]
+}
+
+model PriceBookEntry {
+  id               String @id @default(cuid())
+  priceBookId      String
+  skuCode          String
+  amountMinor      Int    // Human-set price in integer minor units (never auto-FX!)
+  compareAtMinor   Int?
+  priceBook        PriceBook @relation(fields: [priceBookId], references: [id], onDelete: Cascade)
+
+  @@unique([priceBookId, skuCode])
+}
+
+model FxRate {
+  id           String   @id @default(cuid())
+  baseCurrency String   @default("INR")
+  quoteCurrency String  @unique
+  rate         Float    // Reference / margin simulator only
+  source       String   @default("seed-reference")
+  fetchedAt    DateTime @default(now())
+}
+
+model TaxRule {
+  id          String  @id @default(cuid())
+  marketCode  String  @unique
+  taxName     String  // GST | VAT | Sales Tax
+  rateBps     Int     // 1200 = 12%, 500 = 5%, 2000 = 20%
+  iossEligible Boolean @default(false)
+  iossThresholdMinor Int?
+  nexusNote   String?
+}
+
+model DutyRate {
+  id          String @id @default(cuid())
+  marketCode  String
+  hsCode      String @default("2106")
+  rateBps     Int    @default(0) // e.g. 500 = 5%
+  deMinimisMinor Int @default(0)
+  notes       String?
+
+  @@unique([marketCode, hsCode])
+}
+
+model ShippingZone {
+  id              String @id @default(cuid())
+  marketCode      String @unique
+  carrierName     String
+  baseFeeMinor    Int
+  freeAboveMinor  Int
+  etaLabel        String
+  warehouseCode   String
+  importRuleState String @default("ALLOWED") // ALLOWED | CONDITIONAL | BLOCKED
+}
+
+model LabelProfile {
+  id                  String   @id @default(cuid())
+  code                String   @unique // IN | EU | GB | US | CA | GCC | MX | SG | AU
+  marketName          String
+  regulationRef       String
+  languagesJson       String
+  nutritionFormat     String
+  allergenRule        String
+  sugarWarningLabel   String?  // e.g. MX: EXCESO AZÚCARES · SG: Nutri-Grade D
+  certBadgesJson      String   @default("[]")
+  operatorAddressNote String
+  updatedAt           DateTime @updatedAt
+}
+
+model ComplianceDocument {
+  id            String    @id @default(cuid())
+  marketCode    String
+  docType       String    // LICENCE | CERTIFICATE | LAB_REPORT | FDA_REG | HALAL | KOSHER | VEGAN
+  title         String
+  authority     String
+  referenceNo   String?
+  status        String    @default("PENDING") // PENDING | ACTIVE | EXPIRING_SOON | EXPIRED
+  expiresAt     DateTime?
+  publicBadge   Boolean   @default(false)
+  badgeLabel    String?
+  createdAt     DateTime  @default(now())
+}
+
+model ConsentRecord {
+  id            String   @id @default(cuid())
+  sessionKey    String
+  userId        String?
+  marketCode    String   @default("IN")
+  policyVersion String   @default("v2.0")
+  necessary     Boolean  @default(true)
+  functional    Boolean  @default(false)
+  analytics     Boolean  @default(false)
+  marketing     Boolean  @default(false)
+  ipHash        String?
+  capturedAt    DateTime @default(now())
+
+  @@index([sessionKey])
+}
+
+model DsarRequest {
+  id            String    @id @default(cuid())
+  referenceCode String    @unique
+  userId        String?
+  email         String
+  marketCode    String    @default("IN")
+  requestType   String    // EXPORT | DELETE | RECTIFY
+  status        String    @default("RECEIVED") // RECEIVED | VERIFIED | COMPLETED | REJECTED
+  slaDueAt      DateTime
+  notes         String?
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+}
+
+model RetentionPolicy {
+  id            String @id @default(cuid())
+  entityName    String @unique
+  retentionDays Int
+  action        String @default("ANONYMIZE") // DELETE | ANONYMIZE | ARCHIVE
+  legalBasis    String
+}
+
+model Warehouse {
+  id         String @id @default(cuid())
+  code       String @unique // IN-NTD | AE-DXB | NL-AMS | US-NJ
+  name       String
+  country    String
+  city       String
+  role       String // ORIGIN | 3PL_HUB
+  isActive   Boolean @default(true)
+  capacityL  Int    @default(100)
+}
+
+model Shipment {
+  id             String   @id @default(cuid())
+  trackingCode   String   @unique
+  orderNumber    String
+  marketCode     String   @default("IN")
+  warehouseCode  String   @default("IN-NTD")
+  carrier        String
+  incoterm       String   @default("DDP")
+  currentStatus  String   @default("LabelCreated")
+  milestonesJson String   @default("[]")
+  etaLabel       String?
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+}
+
+model CustomsDocument {
+  id            String   @id @default(cuid())
+  orderNumber   String
+  docType       String   // COMMERCIAL_INVOICE | CERTIFICATE_OF_ORIGIN | PACKING_LIST
+  hsCode        String   @default("2106")
+  iossNumber    String?
+  declaredValueMinor Int
+  currency      String
+  status        String   @default("GENERATED")
+  createdAt     DateTime @default(now())
+}
+
+model Refund {
+  id            String   @id @default(cuid())
+  orderNumber   String
+  paymentId     String?
+  amountMinor   Int
+  currency      String
+  fxVarianceMinor Int    @default(0)
+  reason        String
+  status        String   @default("REQUESTED") // REQUESTED | PROCESSED | FAILED
+  createdAt     DateTime @default(now())
+}
+
+model Dispute {
+  id            String   @id @default(cuid())
+  orderNumber   String
+  provider      String   @default("stripe")
+  reasonCode    String
+  amountMinor   Int
+  currency      String
+  status        String   @default("OPEN") // OPEN | EVIDENCE_SUBMITTED | WON | LOST
+  evidenceUrl   String?
+  createdAt     DateTime @default(now())
+}
+
+model LoyaltyAccount {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  points       Int      @default(0)
+  lifetimePts  Int      @default(0)
+  tier         String   @default("SILVER") // SILVER | GOLD | KHAS_RESERVE
+  referralCode String   @unique
+  updatedAt    DateTime @updatedAt
+  txns         LoyaltyTransaction[]
+}
+
+model LoyaltyTransaction {
+  id          String   @id @default(cuid())
+  accountId   String
+  deltaPoints Int
+  reason      String
+  referenceId String?
+  createdAt   DateTime @default(now())
+  account     LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+}
+
+model Referral {
+  id           String   @id @default(cuid())
+  referrerCode String
+  refereeEmail String
+  status       String   @default("PENDING") // PENDING | DELIVERED | CREDITED
+  rewardPoints Int      @default(150)
+  createdAt    DateTime @default(now())
+}
+
+model AffiliatePartner {
+  id             String @id @default(cuid())
+  code           String @unique
+  name           String
+  email          String
+  commissionBps  Int    @default(1000) // 10%
+  attributedMinor Int   @default(0)
+  currency       String @default("INR")
+  status         String @default("ACTIVE")
+}
+
+model GiftCard {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  currency       String   @default("INR")
+  initialMinor   Int
+  balanceMinor   Int
+  recipientEmail String?
+  message        String?
+  status         String   @default("ACTIVE") // ACTIVE | REDEEMED | EXPIRED
+  createdAt      DateTime @default(now())
+  txns           GiftCardTransaction[]
+}
+
+model GiftCardTransaction {
+  id          String   @id @default(cuid())
+  giftCardId  String
+  deltaMinor  Int
+  reason      String
+  createdAt   DateTime @default(now())
+  giftCard    GiftCard @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+}
+
+model NotificationPreference {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  emailOrder     Boolean @default(true)
+  emailMarketing Boolean @default(false)
+  whatsappOptIn  Boolean @default(false)
+  pushOptIn      Boolean @default(false)
+  quietHoursUtc  String  @default("17:30-02:30")
+}
+
+model Subscription {
+  id             String   @id @default(cuid())
+  referenceCode  String   @unique
+  userId         String
+  marketCode     String   @default("IN")
+  currency       String   @default("INR")
+  intervalDays   Int      @default(30) // 30 | 45 | 60
+  discountBps    Int      @default(1000) // 10% Subscribe & Save
+  status         String   @default("ACTIVE") // ACTIVE | PAUSED | PAST_DUE | CANCELLED
+  nextChargeAt   DateTime
+  dunningAttempt Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  items          SubscriptionItem[]
+}
+
+model SubscriptionItem {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  skuCode        String
+  productName    String
+  quantity       Int          @default(1)
+  unitPriceMinor Int
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+}
+
+model WholesaleAccount {
+  id             String   @id @default(cuid())
+  userId         String?
+  companyName    String
+  contactEmail   String   @unique
+  country        String
+  taxId          String?
+  tierCode       String   @default("T1") // T1 | T2 | T3 | T4
+  netTermsDays   Int      @default(30)
+  creditLimitMinor Int    @default(25000000) // ₹2,50,000 eqv
+  currency       String   @default("INR")
+  status         String   @default("APPROVED") // PENDING | APPROVED | HOLD
+  createdAt      DateTime @default(now())
+}
+
+model B2bPriceTier {
+  id            String @id @default(cuid())
+  tierCode      String @unique // T1 | T2 | T3 | T4
+  label         String
+  discountBps   Int    // 1500 = 15% off D2C
+  moqUnits      Int    @default(12)
+}
+
+model Rfq {
+  id            String   @id @default(cuid())
+  referenceCode String   @unique
+  accountEmail  String
+  companyName   String
+  marketCode    String
+  currency      String
+  status        String   @default("ENQUIRY") // ENQUIRY | QUALIFIED | QUOTED | WON | CLOSED
+  notes         String?
+  quotedTotalMinor Int?
+  createdAt     DateTime @default(now())
+  lines         RfqLine[]
+}
+
+model RfqLine {
+  id       String @id @default(cuid())
+  rfqId    String
+  skuCode  String
+  quantity Int
+  rfq      Rfq    @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+}
+
+model ReviewMedia {
+  id         String   @id @default(cuid())
+  reviewId   String
+  mediaUrl   String
+  mediaType  String   @default("IMAGE")
+  status     String   @default("PENDING")
+  createdAt  DateTime @default(now())
+}
+
+model Experiment {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  variantsJson String  @default("[\"A\",\"B\"]")
+  status      String   @default("RUNNING") // DRAFT | RUNNING | PAUSED | COMPLETED
+  guardrail   String   @default("CWV & CVR")
+  createdAt   DateTime @default(now())
+}
+
+model ExperimentAssignment {
+  id           String   @id @default(cuid())
+  experimentKey String
+  subjectKey   String
+  variant      String
+  assignedAt   DateTime @default(now())
+
+  @@unique([experimentKey, subjectKey])
+}
+
+model SupplyChainEvent {
+  id            String   @id @default(cuid())
+  batchCode     String
+  eventType     String   // COMMISSION | QUALITY_CHECK | PACK | EXPORT_SHIP | HUB_RECEIVE | DELIVER
+  location      String
+  warehouseCode String?
+  marketCode    String   @default("IN")
+  actor         String
+  summary       String
+  eventTime     DateTime @default(now())
+
+  @@index([batchCode, eventTime])
+}

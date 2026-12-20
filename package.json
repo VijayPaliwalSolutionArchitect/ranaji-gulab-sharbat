@@ -10,7 +10,8 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "db:setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
+    "db:seed:v2": "tsx prisma/seed-v2.ts",
+    "db:setup": "prisma generate && prisma db push && tsx prisma/seed.ts && tsx prisma/seed-v2.ts",
     "db:pg:generate": "prisma generate --schema=prisma/schema.postgresql.prisma",
     "db:pg:deploy": "prisma migrate deploy --schema=prisma/schema.postgresql.prisma",
     "test:smoke": "tsx scripts/smoke-test.ts"

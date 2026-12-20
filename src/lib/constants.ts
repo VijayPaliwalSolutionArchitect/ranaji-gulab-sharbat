@@ -30,8 +30,17 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   Refunded: [],
 };
 
-export const USER_ROLES = ["CUSTOMER", "OPERATOR", "ADMIN"] as const;
+export const USER_ROLES = [
+  "CUSTOMER",
+  "WHOLESALER",
+  "MARKETER",
+  "COMPLIANCE",
+  "OPERATOR",
+  "ADMIN",
+] as const;
 export type UserRole = (typeof USER_ROLES)[number];
+
+export const ADMIN_ROLES: UserRole[] = ["ADMIN", "OPERATOR", "MARKETER", "COMPLIANCE"];
 
 export const HOSPITALITY_STATUSES = [
   "NEW",
@@ -60,6 +69,8 @@ export const COOKIE_REFRESH_TOKEN = "ranaji_rt";
 export const COOKIE_CART_SESSION = "ranaji_cart";
 export const COOKIE_CHAT_SESSION = "ranaji_chat";
 export const COOKIE_LOCALE = "ranaji_locale";
+export const COOKIE_MARKET = "ranaji_market";
+export const COOKIE_CONSENT = "ranaji_consent";
 
 // Token lifetimes
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60; // 15 minutes
