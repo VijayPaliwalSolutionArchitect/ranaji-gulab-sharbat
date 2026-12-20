@@ -22,6 +22,9 @@ export interface CreateOrderInput {
   shippingAddress: ShippingAddressInput;
   items: QuoteItemInput[];
   couponCode?: string | null;
+  gstBusinessName?: string | null;
+  gstin?: string | null;
+  giftMessage?: string | null;
   notes?: string | null;
 }
 
@@ -84,6 +87,10 @@ export async function createOrderWithReservation(input: CreateOrderInput) {
         shippingPaise: quote.shippingPaise,
         grandTotalPaise: quote.grandTotalPaise,
         couponCode: quote.couponApplied,
+        gstBusinessName: input.gstBusinessName?.trim() || null,
+        gstin: input.gstin?.trim().toUpperCase() || null,
+        giftMessage: input.giftMessage?.trim() || null,
+        expiresAt: new Date(Date.now() + 20 * 60 * 1000), // 20-minute stock hold
         shippingAddressJson: JSON.stringify({
           ...input.shippingAddress,
           countryCode: input.shippingAddress.countryCode ?? "IN",
@@ -113,6 +120,13 @@ export async function createOrderWithReservation(input: CreateOrderInput) {
       },
       include: { items: true, statusEvents: true },
     });
+
+    if (quote.couponApplied) {
+      await tx.coupon.updateMany({
+        where: { code: quote.couponApplied },
+        data: { usedCount: { increment: 1 } },
+      });
+    }
 
     return created;
   });

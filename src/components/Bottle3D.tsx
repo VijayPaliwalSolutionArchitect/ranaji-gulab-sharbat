@@ -4,8 +4,47 @@ import React, { Component, Suspense, useEffect, useMemo, useRef, useState } from
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { RotateCcw, RotateCw } from "lucide-react";
+import { RotateCcw, RotateCw, Info, X } from "lucide-react";
 import { BottleFallback } from "@/components/BottleFallback";
+
+interface HotspotItem {
+  id: string;
+  label: string;
+  detail: string;
+  top: string;
+  left: string;
+}
+
+const HOTSPOTS: HotspotItem[] = [
+  {
+    id: "cap",
+    label: "Antique Gold Cap & Seal",
+    detail: "Tamper-evident collar seal verified prior to batch release.",
+    top: "14%",
+    left: "56%",
+  },
+  {
+    id: "liquid",
+    label: "Chaitri Gulab Concentrate",
+    detail: "Sweetened rose sharbat from Nathdwara (contains added sugar).",
+    top: "42%",
+    left: "34%",
+  },
+  {
+    id: "label",
+    label: "Final Label Compliance",
+    detail: "Artwork preview only; printed nutrition & FSSAI declarations pending final sign-off.",
+    top: "58%",
+    left: "60%",
+  },
+  {
+    id: "base",
+    label: "Opaque Batch QR Code",
+    detail: "Scan on /trace for public batch status, origin & advisory checks.",
+    top: "78%",
+    left: "41%",
+  },
+];
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -300,10 +339,14 @@ function ProceduralSharbatBottle({
   );
 }
 
-export function Bottle3DHero() {
+export function Bottle3DHero({ glbUrl }: { glbUrl?: string } = {}) {
   const [webglReady, setWebglReady] = useState<boolean | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [yawOffset, setYawOffset] = useState(-0.18);
+  const [showHotspots, setShowHotspots] = useState(false);
+  const [activeHotspot, setActiveHotspot] = useState<HotspotItem | null>(null);
+  // Note: glbUrl prop is reserved for swapping in the physical-pack Blender GLB once finalized.
+  void glbUrl;
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -412,8 +455,44 @@ export function Bottle3DHero() {
         </div>
       </WebGLErrorBoundary>
 
-      {/* Accessible rotate controls & caption (PRD §7) */}
-      <div className="relative z-20 -mt-3 flex items-center gap-3">
+      {/* Interactive 3D Hotspots Overlay */}
+      {showHotspots && (
+        <div className="pointer-events-none absolute inset-0 z-20">
+          {HOTSPOTS.map((hs) => (
+            <button
+              key={hs.id}
+              type="button"
+              onClick={() => setActiveHotspot(activeHotspot?.id === hs.id ? null : hs)}
+              style={{ top: hs.top, left: hs.left }}
+              className="pointer-events-auto absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#f5dfa9] bg-[#2b0f18]/85 text-[10px] font-bold text-[#f5dfa9] shadow-lg transition-transform hover:scale-110 cursor-pointer"
+              aria-label={`Inspect ${hs.label}`}
+            >
+              +
+            </button>
+          ))}
+          {activeHotspot && (
+            <div className="pointer-events-auto absolute right-3 bottom-16 left-3 mx-auto max-w-xs rounded-sm border border-[#d9b574]/60 bg-[#230b14]/95 p-3.5 text-left text-[#f8eee3] shadow-2xl backdrop-blur-md">
+              <div className="flex items-start justify-between gap-2">
+                <div className="text-[11px] font-semibold tracking-wider text-[#e3bf7c] uppercase">
+                  {activeHotspot.label}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveHotspot(null)}
+                  className="text-[#c9b2a1] hover:text-white cursor-pointer"
+                  aria-label="Close detail"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <p className="mt-1 text-[11px] leading-5 text-[#e6d5c7]">{activeHotspot.detail}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Accessible rotate controls, presets & hotspot toggle (PRD §7) */}
+      <div className="relative z-20 -mt-3 flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           onClick={() => setYawOffset((y) => y - 0.55)}
@@ -422,9 +501,34 @@ export function Bottle3DHero() {
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
-        <span className="text-[10px] tracking-[0.2em] text-[#e0cbb7] uppercase">
-          Drag to rotate · Interactive 3D
-        </span>
+        <button
+          type="button"
+          onClick={() => setYawOffset(-0.18)}
+          className="rounded-full border border-[#d9b574]/40 bg-[#260c15]/60 px-3 py-1.5 text-[9px] font-semibold tracking-[0.16em] text-[#edd6b4] uppercase hover:border-[#d9b574] cursor-pointer"
+        >
+          Front
+        </button>
+        <button
+          type="button"
+          onClick={() => setYawOffset(1.4)}
+          className="rounded-full border border-[#d9b574]/40 bg-[#260c15]/60 px-3 py-1.5 text-[9px] font-semibold tracking-[0.16em] text-[#edd6b4] uppercase hover:border-[#d9b574] cursor-pointer"
+        >
+          Side
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setShowHotspots((s) => !s);
+            setActiveHotspot(null);
+          }}
+          className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[9px] font-semibold tracking-[0.16em] uppercase cursor-pointer ${
+            showHotspots
+              ? "border-[#e6c47e] bg-[#c99d58] text-[#241510]"
+              : "border-[#d9b574]/40 bg-[#260c15]/60 text-[#edd6b4] hover:border-[#d9b574]"
+          }`}
+        >
+          <Info className="h-3 w-3" /> {showHotspots ? "Hide Pins" : "Hotspots"}
+        </button>
         <button
           type="button"
           onClick={() => setYawOffset((y) => y + 0.55)}

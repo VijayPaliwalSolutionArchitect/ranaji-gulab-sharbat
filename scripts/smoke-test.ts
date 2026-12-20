@@ -308,7 +308,8 @@ async function run() {
     assert.ok(data.referenceCode.startsWith("HSP-"));
   });
 
-  // 10. Admin login can access overview
+  // 10. Admin login can access overview + new ops endpoints
+  let adminJar: Record<string, string> = {};
   await test("Admin account accesses /api/admin/overview successfully", async () => {
     const login = await fetch(`${BASE}/api/auth/login`, {
       method: "POST",
@@ -319,13 +320,160 @@ async function run() {
       }),
     });
     assert.equal(login.status, 200);
-    const jar = getCookieJar(login.headers);
+    adminJar = getCookieJar(login.headers);
     const ov = await fetch(`${BASE}/api/admin/overview`, {
-      headers: { Cookie: cookieHeader(jar) },
+      headers: { Cookie: cookieHeader(adminJar) },
     });
     assert.equal(ov.status, 200);
     const body = (await ov.json()) as { kpis: { paidOrders: number } };
     assert.ok(body.kpis.paidOrders >= 1);
+  });
+
+  // 11. Dynamic DB coupon FESTIVE150 + Capacity Meter + Pincode Checker
+  await test("DB coupon FESTIVE150, live capacity meter, and pincode check", async () => {
+    const qRes = await fetch(`${BASE}/api/cart/quote`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: [{ skuId: gulabSkuId, quantity: 2 }],
+        couponCode: "FESTIVE150",
+      }),
+    });
+    assert.equal(qRes.status, 200);
+    const { quote } = (await qRes.json()) as { quote: { discountPaise: number; couponApplied: string } };
+    assert.equal(quote.couponApplied, "FESTIVE150");
+    assert.equal(quote.discountPaise, 15000);
+
+    const cap = await fetch(`${BASE}/api/capacity`);
+    assert.equal(cap.status, 200);
+    const capBody = (await cap.json()) as { capLitres: number; usedLitres: number };
+    assert.equal(capBody.capLitres, 100);
+    assert.ok(capBody.usedLitres >= 0.5);
+
+    const pin = await fetch(`${BASE}/api/shipping/check?pin=313001`);
+    assert.equal(pin.status, 200);
+    assert.equal((await pin.json()).serviceable, true);
+
+    const badPin = await fetch(`${BASE}/api/shipping/check?pin=12`);
+    assert.equal(badPin.status, 400);
+  });
+
+  // 12. Waitlist Notify-Me + Support Ticket + Assistant Feedback
+  await test("Waitlist signup, support ticket creation, and assistant feedback persistence", async () => {
+    const wl = await fetch(`${BASE}/api/waitlist`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productSlug: "khas", email: "waitlist-smoke@ranaji.example", city: "Udaipur" }),
+    });
+    assert.equal(wl.status, 201);
+
+    const tk = await fetch(`${BASE}/api/support/tickets`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "ticket-smoke@ranaji.example",
+        subject: "Allergen specification request",
+        message: "Please confirm allergen review before ordering.",
+        source: "ASSISTANT_ESCALATION",
+        priority: "HIGH",
+      }),
+    });
+    assert.equal(tk.status, 201);
+    const tkBody = (await tk.json()) as { referenceCode: string };
+    assert.ok(tkBody.referenceCode.startsWith("TKT-"));
+
+    const ask = await fetch(`${BASE}/api/assistant/message`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "How do I serve with milk?" }),
+    });
+    const askBody = (await ask.json()) as { messageId?: string };
+    assert.ok(askBody.messageId, "messageId missing from assistant reply");
+
+    const fb = await fetch(`${BASE}/api/assistant/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messageId: askBody.messageId, feedback: "UP" }),
+    });
+    assert.equal(fb.status, 200);
+  });
+
+  // 13. Reviews stay PENDING until Admin moderates
+  await test("Submitted review enters PENDING queue until Admin approves", async () => {
+    const submit = await fetch(`${BASE}/api/reviews`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productSlug: "chaitri-gulab",
+        authorDisplay: "Smoke Reviewer",
+        rating: 5,
+        title: "Distinctive floral aroma",
+        quote: "Tested chilled with water during pilot tasting session.",
+      }),
+    });
+    assert.equal(submit.status, 201);
+    const { id } = (await submit.json()) as { id: string };
+
+    // Admin sees it in moderation queue and hides it to keep public seeded view clean
+    const queue = await fetch(`${BASE}/api/admin/reviews`, {
+      headers: { Cookie: cookieHeader(adminJar) },
+    });
+    assert.equal(queue.status, 200);
+    const mod = await fetch(`${BASE}/api/admin/reviews`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader(adminJar) },
+      body: JSON.stringify({ id, status: "HIDDEN" }),
+    });
+    assert.equal(mod.status, 200);
+  });
+
+  // 14. Active Sessions Manager, Bulk QR Token Issuance, Stale Expiry & Coupons Admin
+  await test("Admin sessions list, stale reservation expiry, bulk QR issuance, and coupons API", async () => {
+    const sessions = await fetch(`${BASE}/api/account/sessions`, {
+      headers: { Cookie: cookieHeader(adminJar) },
+    });
+    assert.equal(sessions.status, 200);
+    const sessBody = (await sessions.json()) as { sessions: Array<{ id: string }> };
+    assert.ok(sessBody.sessions.length >= 1);
+
+    const expire = await fetch(`${BASE}/api/admin/orders/expire-stale`, {
+      method: "POST",
+      headers: { Cookie: cookieHeader(adminJar) },
+    });
+    assert.equal(expire.status, 200);
+
+    const batchesRes = await fetch(`${BASE}/api/admin/batches`, {
+      headers: { Cookie: cookieHeader(adminJar) },
+    });
+    const batches = (await batchesRes.json()) as { batches: Array<{ id: string; batchCode: string }> };
+    const demoBatch = batches.batches.find((b) => b.batchCode === "DEMO-GULAB-001");
+    assert.ok(demoBatch);
+
+    const bulk = await fetch(`${BASE}/api/admin/batches/${demoBatch.id}/tokens`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookieHeader(adminJar) },
+      body: JSON.stringify({ count: 3 }),
+    });
+    assert.equal(bulk.status, 201);
+    const bulkBody = (await bulk.json()) as { count: number; tokens: unknown[] };
+    assert.equal(bulkBody.count, 3);
+    assert.equal(bulkBody.tokens.length, 3);
+
+    const coupons = await fetch(`${BASE}/api/admin/coupons`, {
+      headers: { Cookie: cookieHeader(adminJar) },
+    });
+    assert.equal(coupons.status, 200);
+    assert.ok((await coupons.json()).coupons.length >= 2);
+  });
+
+  // 15. Branded 404 & OpenGraph image endpoint
+  await test("Custom 404 returns HTTP 404 and OpenGraph image returns PNG", async () => {
+    const nf = await fetch(`${BASE}/non-existent-mewar-page`);
+    assert.equal(nf.status, 404);
+
+    const og = await fetch(`${BASE}/opengraph-image`);
+    assert.equal(og.status, 200);
+    assert.ok((og.headers.get("content-type") ?? "").includes("image/png"));
   });
 
   console.log(`\nALL ${passed} SMOKE TESTS PASSED!\n`);

@@ -24,8 +24,12 @@ export async function GET() {
 
 const patchSchema = z.object({
   orderId: z.string().min(1),
-  status: z.enum(ORDER_STATUSES),
+  status: z.enum(ORDER_STATUSES).optional(),
   note: z.string().max(240).optional(),
+  batchCodeAssigned: z.string().max(40).optional().nullable(),
+  trackingCarrier: z.string().max(60).optional().nullable(),
+  trackingNumber: z.string().max(80).optional().nullable(),
+  trackingUrl: z.string().max(240).optional().nullable(),
 });
 
 export async function PATCH(req: NextRequest) {
@@ -41,15 +45,45 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
-    const order = await transitionOrderStatus(
-      parsed.data.orderId,
-      parsed.data.status as OrderStatus,
-      {
-        note: parsed.data.note,
-        actorUserId: auth.session.sub,
-        actorEmail: auth.session.email,
-      }
-    );
+    if (
+      parsed.data.batchCodeAssigned !== undefined ||
+      parsed.data.trackingCarrier !== undefined ||
+      parsed.data.trackingNumber !== undefined ||
+      parsed.data.trackingUrl !== undefined
+    ) {
+      await prisma.order.update({
+        where: { id: parsed.data.orderId },
+        data: {
+          ...(parsed.data.batchCodeAssigned !== undefined
+            ? { batchCodeAssigned: parsed.data.batchCodeAssigned?.trim().toUpperCase() || null }
+            : {}),
+          ...(parsed.data.trackingCarrier !== undefined
+            ? { trackingCarrier: parsed.data.trackingCarrier?.trim() || null }
+            : {}),
+          ...(parsed.data.trackingNumber !== undefined
+            ? { trackingNumber: parsed.data.trackingNumber?.trim() || null }
+            : {}),
+          ...(parsed.data.trackingUrl !== undefined
+            ? { trackingUrl: parsed.data.trackingUrl?.trim() || null }
+            : {}),
+        },
+      });
+    }
+
+    const order = parsed.data.status
+      ? await transitionOrderStatus(
+          parsed.data.orderId,
+          parsed.data.status as OrderStatus,
+          {
+            note: parsed.data.note,
+            actorUserId: auth.session.sub,
+            actorEmail: auth.session.email,
+          }
+        )
+      : await prisma.order.findUnique({
+          where: { id: parsed.data.orderId },
+          include: { items: true, statusEvents: { orderBy: { createdAt: "desc" }, take: 5 } },
+        });
     return NextResponse.json({ order });
   } catch (err) {
     return NextResponse.json(

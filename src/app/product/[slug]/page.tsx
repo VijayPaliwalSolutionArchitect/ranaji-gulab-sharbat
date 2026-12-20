@@ -5,6 +5,14 @@ import { ArrowLeft, QrCode, ShieldAlert } from "lucide-react";
 import { prisma } from "@/server/db";
 import { BottleFallback } from "@/components/BottleFallback";
 import { ProductPurchasePanel } from "@/components/ProductPurchasePanel";
+import {
+  DilutionCalculator,
+  FormatCompareButton,
+  PincodeChecker,
+  ProductReviewsSection,
+  StickyMobileBar,
+  WaitlistForm,
+} from "@/components/ProductEnhancements";
 import { formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -100,6 +108,15 @@ export default async function ProductDetailPage({
               productName={product.name}
               skus={skuOptions}
             />
+            <FormatCompareButton />
+            <PincodeChecker />
+            {!activeSku && (
+              <WaitlistForm productSlug={product.slug} skuCode={skuOptions[0]?.sku} />
+            )}
+
+            <div className="mt-8">
+              <DilutionCalculator />
+            </div>
 
             {/* Mandatory Honest Product Disclosures */}
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -169,7 +186,14 @@ export default async function ProductDetailPage({
             </div>
           </div>
         </div>
+
+        <ProductReviewsSection productSlug={product.slug} />
       </section>
+      <StickyMobileBar
+        productSlug={product.slug}
+        productName={product.name}
+        sku={activeSku}
+      />
     </>
   );
 }

@@ -77,9 +77,17 @@ export default function OrderDetailPage() {
           <h1 className="font-editorial text-4xl text-[var(--wine)]">Order {order.orderNumber}</h1>
           <p className="text-xs text-[var(--ink-secondary)]">Placed {formatDate(order.placedAt)}</p>
         </div>
-        <span className="rounded-xs bg-[#541c2a] px-3 py-1.5 text-xs font-semibold tracking-wider text-white uppercase">
-          {order.status}
-        </span>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/account/orders/${order.id}/invoice`}
+            className="btn-outline !py-2"
+          >
+            Tax Invoice PDF
+          </Link>
+          <span className="rounded-xs bg-[#541c2a] px-3 py-1.5 text-xs font-semibold tracking-wider text-white uppercase">
+            {order.status}
+          </span>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">

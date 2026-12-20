@@ -237,8 +237,17 @@ function TraceInner() {
               </div>
 
               {scanning && (
-                <div className="mt-5 overflow-hidden rounded-sm border border-[var(--gold)] bg-black">
+                <div className="relative mt-5 overflow-hidden rounded-sm border border-[var(--gold)] bg-black">
                   <video ref={videoRef} playsInline muted className="h-64 w-full object-cover" />
+                  {/* Guided Mewar Gold Scan Reticle HUD */}
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div className="relative h-44 w-44">
+                      <span className="absolute top-0 left-0 h-6 w-6 border-t-2 border-l-2 border-[#e5c17d]" />
+                      <span className="absolute top-0 right-0 h-6 w-6 border-t-2 border-r-2 border-[#e5c17d]" />
+                      <span className="absolute bottom-0 left-0 h-6 w-6 border-b-2 border-l-2 border-[#e5c17d]" />
+                      <span className="absolute right-0 bottom-0 h-6 w-6 border-r-2 border-b-2 border-[#e5c17d]" />
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -310,19 +319,43 @@ function TraceInner() {
                 <p className="mt-2 text-xs leading-6">{result.message}</p>
 
                 {result.record && (
-                  <dl className="mt-5 grid gap-4 border-t border-current/20 pt-5 text-xs sm:grid-cols-2">
-                    <div><dt className="opacity-70">Product</dt><dd className="font-semibold">{result.record.productName} {result.record.variantLabel ? `· ${result.record.variantLabel}` : ""}</dd></div>
-                    <div><dt className="opacity-70">Batch Code</dt><dd className="font-mono font-semibold">{result.record.batchCode}</dd></div>
-                    <div><dt className="opacity-70">Origin</dt><dd>{result.record.originLocation}</dd></div>
-                    <div><dt className="opacity-70">Manufacturer Partner</dt><dd>{result.record.manufacturerName}</dd></div>
-                    <div><dt className="opacity-70">Manufactured</dt><dd>{formatDate(result.record.manufacturedAt)}</dd></div>
-                    <div><dt className="opacity-70">Indicative Best Before</dt><dd>{formatDate(result.record.bestBeforeAt)} {result.record.shelfLifeVerified ? "" : "(validation pending)"}</dd></div>
-                    <div className="sm:col-span-2"><dt className="opacity-70">QA Summary</dt><dd>{result.record.qaSummary}</dd></div>
-                    <div className="sm:col-span-2"><dt className="opacity-70">Storage</dt><dd>{result.record.storageGuidance}</dd></div>
-                  </dl>
-                )}
-                {result.record && (
-                  <p className="mt-4 text-[10px] opacity-80">{result.record.disclaimer}</p>
+                  <>
+                    {/* Visual Batch Authenticity Timeline */}
+                    <div className="mt-5 grid grid-cols-2 gap-2 border-t border-current/20 pt-4 text-[10px] sm:grid-cols-4">
+                      {[
+                        { step: "01", label: "Prepared", done: true },
+                        { step: "02", label: "QA Checked", done: result.record.publicQaStatus !== "PENDING_VERIFICATION" },
+                        { step: "03", label: "Sealed & Coded", done: Boolean(result.record.packedAt) },
+                        { step: "04", label: result.state === "RECALLED" ? "Advisory Active" : "Released", done: result.state === "VALID" },
+                      ].map((st) => (
+                        <div key={st.step} className="rounded-xs border border-current/20 bg-white/40 px-2.5 py-2 dark:bg-black/20">
+                          <div className="font-mono font-bold opacity-70">{st.step}</div>
+                          <div className="mt-0.5 font-semibold">{st.label}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <dl className="mt-5 grid gap-4 border-t border-current/20 pt-5 text-xs sm:grid-cols-2">
+                      <div><dt className="opacity-70">Product</dt><dd className="font-semibold">{result.record.productName} {result.record.variantLabel ? `· ${result.record.variantLabel}` : ""}</dd></div>
+                      <div><dt className="opacity-70">Batch Code</dt><dd className="font-mono font-semibold">{result.record.batchCode}</dd></div>
+                      <div><dt className="opacity-70">Origin</dt><dd>{result.record.originLocation}</dd></div>
+                      <div><dt className="opacity-70">Manufacturer Partner</dt><dd>{result.record.manufacturerName}</dd></div>
+                      <div><dt className="opacity-70">Manufactured</dt><dd>{formatDate(result.record.manufacturedAt)}</dd></div>
+                      <div><dt className="opacity-70">Indicative Best Before</dt><dd>{formatDate(result.record.bestBeforeAt)} {result.record.shelfLifeVerified ? "" : "(validation pending)"}</dd></div>
+                      <div className="sm:col-span-2"><dt className="opacity-70">QA Summary</dt><dd>{result.record.qaSummary}</dd></div>
+                      <div className="sm:col-span-2"><dt className="opacity-70">Storage</dt><dd>{result.record.storageGuidance}</dd></div>
+                    </dl>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-[10px] opacity-80">{result.record.disclaimer}</p>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="rounded-xs border border-current/40 px-3 py-1 text-[10px] font-semibold uppercase hover:bg-black/5 cursor-pointer print:hidden"
+                      >
+                        Print Summary
+                      </button>
+                    </div>
+                  </>
                 )}
               </div>
             )}

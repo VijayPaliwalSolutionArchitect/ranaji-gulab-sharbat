@@ -41,6 +41,13 @@ function CheckoutInner() {
   const [postalCode, setPostalCode] = useState("313001");
   const [notes, setNotes] = useState("");
   const [couponCode, setCouponCode] = useState(initialCoupon);
+  const [needGstInvoice, setNeedGstInvoice] = useState(false);
+  const [gstBusinessName, setGstBusinessName] = useState("");
+  const [gstin, setGstin] = useState("");
+  const [giftMessage, setGiftMessage] = useState("");
+  const [savedAddresses, setSavedAddresses] = useState<
+    Array<{ id: string; recipientName: string; phone: string; line1: string; line2?: string | null; city: string; state: string; postalCode: string }>
+  >([]);
   const [quote, setQuote] = useState<QuoteSummary | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +59,10 @@ function CheckoutInner() {
       if (!email) setEmail(user.email);
       if (!phone && user.phone) setPhone(user.phone);
       if (!recipientName) setRecipientName(user.name);
+      fetch("/api/account/addresses")
+        .then((r) => (r.ok ? r.json() : { addresses: [] }))
+        .then((d: { addresses: typeof savedAddresses }) => setSavedAddresses(d.addresses ?? []))
+        .catch(() => null);
     }
   }, [user, email, phone, recipientName]);
 
@@ -94,6 +105,9 @@ function CheckoutInner() {
           },
           items: cart.map((i) => ({ skuId: i.skuId, quantity: i.quantity })),
           couponCode: couponCode || null,
+          gstBusinessName: needGstInvoice ? gstBusinessName : null,
+          gstin: needGstInvoice ? gstin : null,
+          giftMessage: giftMessage || null,
           notes: notes || null,
         }),
       });
@@ -166,8 +180,23 @@ function CheckoutInner() {
       <div className="eyebrow">Guest or account checkout</div>
       <h1 className="font-editorial mt-2 text-5xl text-[var(--wine)]">Checkout</h1>
       <p className="mt-2 text-xs text-[var(--ink-secondary)]">
-        Stock is reserved atomically on the server. Browser totals are never trusted.
+        Stock is reserved atomically on the server (20-minute hold). Browser totals are never trusted.
       </p>
+
+      {/* 3-Step Visual Progress Indicator */}
+      <div className="mt-6 flex items-center gap-3 text-[10px] font-semibold tracking-[0.16em] uppercase">
+        <span className={`rounded-sm px-3 py-1.5 ${!pendingPayment ? "bg-[#541c2a] text-white" : "bg-[var(--bg-cream)] text-[var(--ink-secondary)]"}`}>
+          1 · Address &amp; GST
+        </span>
+        <span className="h-px w-6 bg-[var(--line)]" />
+        <span className={`rounded-sm px-3 py-1.5 ${pendingPayment ? "bg-[#541c2a] text-white" : "bg-[var(--bg-cream)] text-[var(--ink-secondary)]"}`}>
+          2 · Verified Payment
+        </span>
+        <span className="h-px w-6 bg-[var(--line)]" />
+        <span className="rounded-sm bg-[var(--bg-cream)] px-3 py-1.5 text-[var(--ink-secondary)]">
+          3 · Confirmation
+        </span>
+      </div>
 
       {error && (
         <div className="mt-6 rounded-sm border border-[#c45b68] bg-[#fceced] p-4 text-xs text-[#7c1d2a]">
@@ -239,6 +268,33 @@ function CheckoutInner() {
 
             <div className="mewar-card space-y-4 p-6">
               <h2 className="font-editorial text-2xl text-[var(--wine)]">Shipping Address</h2>
+              {savedAddresses.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-semibold tracking-wider text-[var(--gold)] uppercase">
+                    Use Saved Address
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {savedAddresses.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => {
+                          setRecipientName(a.recipientName);
+                          setPhone(a.phone);
+                          setLine1(a.line1);
+                          setLine2(a.line2 ?? "");
+                          setCity(a.city);
+                          setStateName(a.state);
+                          setPostalCode(a.postalCode);
+                        }}
+                        className="rounded-sm border border-[var(--line)] bg-[var(--bg-cream)] px-3 py-1.5 text-left text-[11px] hover:border-[var(--gold)] cursor-pointer"
+                      >
+                        <strong>{a.recipientName}</strong> · {a.city} ({a.postalCode})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div>
                 <label className="text-[10px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
                   Recipient Full Name *
@@ -273,8 +329,52 @@ function CheckoutInner() {
               </div>
               <div>
                 <label className="text-[10px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">Coupon Code</label>
-                <input value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} placeholder="Optional (e.g. MEWAR10)" className="field-input mt-1" />
+                <input value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} placeholder="Try MEWAR10 or FESTIVE150" className="field-input mt-1" />
               </div>
+
+              <div className="border-t border-[var(--line)] pt-4">
+                <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={needGstInvoice}
+                    onChange={(e) => setNeedGstInvoice(e.target.checked)}
+                  />
+                  <span>Need a GST Tax Invoice? (optional business details)</span>
+                </label>
+                {needGstInvoice && (
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <input
+                      placeholder="Registered Business Name"
+                      value={gstBusinessName}
+                      onChange={(e) => setGstBusinessName(e.target.value)}
+                      className="field-input !py-2 text-xs"
+                    />
+                    <input
+                      placeholder="GSTIN (e.g. 08ABCDE1234F1Z5)"
+                      value={gstin}
+                      onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                      className="field-input !py-2 text-xs"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {cart.some((i) => i.productSlug.includes("gift")) && (
+                <div>
+                  <label className="text-[10px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">
+                    Complimentary Gift Card Message
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={240}
+                    value={giftMessage}
+                    onChange={(e) => setGiftMessage(e.target.value)}
+                    placeholder="Write a warm note for the keepsake box…"
+                    className="field-input mt-1 text-xs"
+                  />
+                </div>
+              )}
+
               <div>
                 <label className="text-[10px] font-semibold tracking-wider text-[var(--ink-secondary)] uppercase">Delivery Note</label>
                 <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="field-input mt-1" />

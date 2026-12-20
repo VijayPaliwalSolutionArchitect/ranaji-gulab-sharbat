@@ -28,6 +28,9 @@ const orderSchema = z.object({
     .min(1)
     .max(10),
   couponCode: z.string().max(32).optional().nullable(),
+  gstBusinessName: z.string().max(120).optional().nullable(),
+  gstin: z.string().max(20).optional().nullable(),
+  giftMessage: z.string().max(240).optional().nullable(),
   notes: z.string().max(400).optional().nullable(),
 });
 
@@ -62,6 +65,9 @@ export async function POST(req: NextRequest) {
       shippingAddress: parsed.data.shippingAddress,
       items: parsed.data.items,
       couponCode: parsed.data.couponCode,
+      gstBusinessName: parsed.data.gstBusinessName,
+      gstin: parsed.data.gstin,
+      giftMessage: parsed.data.giftMessage,
       notes: parsed.data.notes,
     });
 

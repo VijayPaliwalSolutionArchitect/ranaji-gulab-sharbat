@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
     userId: user?.sub ?? null,
   });
 
-  await prisma.chatMessage.create({
+  const savedAssistant = await prisma.chatMessage.create({
     data: {
       sessionId: chatSession.id,
       role: "assistant",
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  const res = NextResponse.json(reply);
+  const res = NextResponse.json({ ...reply, messageId: savedAssistant.id });
   if (isNewSession) {
     res.cookies.set(COOKIE_CHAT_SESSION, sessionKey, {
       httpOnly: true,

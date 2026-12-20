@@ -576,7 +576,37 @@ async function main() {
     });
   }
 
-  // 8. Seed one sample audit record
+  // 8. Seed Dynamic Coupons (DB-backed promotions engine)
+  await prisma.coupon.upsert({
+    where: { code: "MEWAR10" },
+    update: {},
+    create: {
+      code: "MEWAR10",
+      description: "Pilot review offer: 10% off orders ₹999+ (max ₹300).",
+      discountType: "PERCENT",
+      value: 10,
+      minOrderPaise: 99900,
+      maxDiscountPaise: 30000,
+      usageLimit: 500,
+      isActive: true,
+    },
+  });
+
+  await prisma.coupon.upsert({
+    where: { code: "FESTIVE150" },
+    update: {},
+    create: {
+      code: "FESTIVE150",
+      description: "Flat ₹150 off gifting & multi-bottle orders ₹1,500+.",
+      discountType: "FLAT",
+      value: 15000,
+      minOrderPaise: 150000,
+      usageLimit: 200,
+      isActive: true,
+    },
+  });
+
+  // 9. Seed sample audit record
   const auditCount = await prisma.auditLog.count();
   if (auditCount === 0) {
     await prisma.auditLog.create({
@@ -585,7 +615,7 @@ async function main() {
         actorEmail: admin.emailNormalized,
         action: "SEED_INITIALIZED",
         entityType: "System",
-        detailsJson: JSON.stringify({ version: "0.9", note: "Initial pilot catalog and KB seeded" }),
+        detailsJson: JSON.stringify({ version: "1.0", note: "Initial pilot catalog, coupons and KB seeded" }),
       },
     });
   }
@@ -595,6 +625,7 @@ async function main() {
   console.log("  Customer login: guest@ranaji.example / RanajiGuest#2026");
   console.log("  Demo Trace:     DEMO-GULAB-001 (or QR token RNJ-QR-DEMO-GULAB-001)");
   console.log("  Demo Recall:    DEMO-RECALL-999");
+  console.log("  Active Coupons: MEWAR10 (10% off ₹999+), FESTIVE150 (₹150 off ₹1,500+)");
 }
 
 main()

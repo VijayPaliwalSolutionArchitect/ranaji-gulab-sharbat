@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/AppProviders";
 import { getDictionary } from "@/lib/i18n";
+import { CommandSearch } from "@/components/CommandSearch";
 
 export function SiteHeader() {
   const { theme, toggleTheme, locale, setLocale, cartCount, setCartOpen, user } = useApp();
@@ -70,10 +71,11 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <CommandSearch />
             <Link
               href="/search"
               aria-label="Search"
-              className="hidden h-9 w-9 items-center justify-center rounded-sm border border-[var(--line)] text-[var(--ink-primary)] hover:border-[var(--gold)] sm:flex"
+              className="flex h-9 w-9 items-center justify-center rounded-sm border border-[var(--line)] text-[var(--ink-primary)] hover:border-[var(--gold)] sm:hidden"
             >
               <Search className="h-4 w-4" />
             </Link>

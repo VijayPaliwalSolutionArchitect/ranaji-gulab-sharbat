@@ -140,12 +140,28 @@ export async function computeCartQuote(
   let discountPaise = 0;
   let couponApplied: string | null = null;
   const normalizedCoupon = couponCode?.trim().toUpperCase();
-  if (normalizedCoupon) {
-    if (normalizedCoupon === "MEWAR10" && subtotalPaise >= 99900) {
-      discountPaise = Math.round(subtotalPaise * 0.1);
-      couponApplied = "MEWAR10";
+  if (normalizedCoupon && subtotalPaise > 0) {
+    const dbCoupon = await prisma.coupon.findUnique({ where: { code: normalizedCoupon } });
+    const now = Date.now();
+    const expired = dbCoupon?.expiresAt ? dbCoupon.expiresAt.getTime() < now : false;
+    const exhausted =
+      dbCoupon?.usageLimit != null ? dbCoupon.usedCount >= dbCoupon.usageLimit : false;
+
+    if (!dbCoupon || !dbCoupon.isActive || expired || exhausted) {
+      warnings.push(`Coupon "${normalizedCoupon}" is invalid, expired, or no longer active.`);
+    } else if (subtotalPaise < dbCoupon.minOrderPaise) {
+      warnings.push(
+        `Coupon "${normalizedCoupon}" requires a minimum order of ₹${(dbCoupon.minOrderPaise / 100).toFixed(0)}.`
+      );
     } else {
-      warnings.push(`Coupon "${normalizedCoupon}" is invalid or minimum order value not met.`);
+      if (dbCoupon.discountType === "PERCENT") {
+        const raw = Math.round((subtotalPaise * dbCoupon.value) / 100);
+        discountPaise =
+          dbCoupon.maxDiscountPaise != null ? Math.min(raw, dbCoupon.maxDiscountPaise) : raw;
+      } else {
+        discountPaise = Math.min(dbCoupon.value, subtotalPaise);
+      }
+      couponApplied = dbCoupon.code;
     }
   }
 

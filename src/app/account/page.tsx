@@ -33,6 +33,7 @@ export default function AccountPage() {
   const { user, authLoading, refreshUser, showToast } = useApp();
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [addresses, setAddresses] = useState<AddressRecord[]>([]);
+  const [sessions, setSessions] = useState<Array<{ id: string; deviceLabel: string | null; createdAt: string; expiresAt: string }>>([]);
   const [showAddrForm, setShowAddrForm] = useState(false);
   const [addr, setAddr] = useState({
     recipientName: "",
@@ -57,7 +58,18 @@ export default function AccountPage() {
     fetch("/api/account/addresses")
       .then((r) => (r.ok ? r.json() : { addresses: [] }))
       .then((d: { addresses: AddressRecord[] }) => setAddresses(d.addresses));
+    fetch("/api/account/sessions")
+      .then((r) => (r.ok ? r.json() : { sessions: [] }))
+      .then((d: { sessions: typeof sessions }) => setSessions(d.sessions ?? []));
   }, [user]);
+
+  async function revokeSession(id: string) {
+    const res = await fetch(`/api/account/sessions/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      showToast("Device session revoked.");
+    }
+  }
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -221,6 +233,43 @@ export default function AccountPage() {
               ))
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Active Device Sessions Manager */}
+      <div className="mewar-card mt-10 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 font-editorial text-2xl text-[var(--wine)]">
+              <Shield className="h-5 w-5 text-[var(--gold)]" /> Active Device Sessions
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Rotating HttpOnly refresh tokens stored hashed. Revoke any unrecognised device immediately.
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 divide-y divide-[var(--line)] text-xs">
+          {sessions.length === 0 ? (
+            <p className="py-3 text-[var(--ink-secondary)]">Only your current session is active.</p>
+          ) : (
+            sessions.map((s) => (
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div>
+                  <div className="font-medium">{s.deviceLabel || "Web Browser"}</div>
+                  <div className="text-[10px] text-[var(--ink-secondary)]">
+                    Issued {formatDate(s.createdAt)} · Expires {formatDate(s.expiresAt)}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void revokeSession(s.id)}
+                  className="btn-outline !py-1 !px-3 !text-[10px]"
+                >
+                  Revoke
+                </button>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>
