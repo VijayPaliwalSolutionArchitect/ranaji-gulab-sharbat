@@ -43,9 +43,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="flex min-h-screen flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-sm focus:bg-[var(--wine)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:tracking-wider focus:text-[#fff9f7] focus:uppercase"
+        >
+          Skip to main content
+        </a>
         <AppProviders>
           <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <main id="main-content" className="flex-1 overflow-x-clip">
+            {children}
+          </main>
           <SiteFooter />
           <CartDrawer />
           <AssistantWidget />

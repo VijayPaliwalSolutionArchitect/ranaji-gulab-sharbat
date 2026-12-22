@@ -1,0 +1,19 @@
+export type ClassValue = string | number | boolean | null | undefined | ClassValue[];
+
+/**
+ * Lightweight deterministic class-name joiner for composable UI primitives.
+ */
+export function cn(...inputs: ClassValue[]): string {
+  const out: string[] = [];
+  for (const item of inputs) {
+    if (!item && item !== 0) continue;
+    if (Array.isArray(item)) {
+      const nested = cn(...item);
+      if (nested) out.push(nested);
+    } else if (typeof item === "string" || typeof item === "number") {
+      const s = String(item).trim();
+      if (s) out.push(s);
+    }
+  }
+  return out.join(" ");
+}

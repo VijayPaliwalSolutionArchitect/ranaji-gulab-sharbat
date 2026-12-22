@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Droplets,
@@ -51,21 +51,22 @@ interface HomeClientProps {
 export function HomeClient({ products, recipes, testimonials }: HomeClientProps) {
   const { locale, setChatOpen, addToCart } = useApp();
   const t = getDictionary(locale);
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <>
       {/* HERO BAND — Luminous Chaitri Rose Red + 3D Flying Roses & Leaves (Claude-Fable Mode) */}
       <section className="mewar-hero-bg relative overflow-hidden text-[#fff7f5]">
         <RoseBotanicalDrift />
-        <div className="mx-auto grid min-h-[640px] max-w-7xl items-center gap-10 px-6 py-16 lg:grid-cols-12 lg:px-8 lg:py-20">
+        <div className="mx-auto grid min-h-[560px] max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:min-h-[640px] lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-20">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="relative z-10 lg:col-span-6"
+            transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 min-w-0 lg:col-span-6"
           >
-            <div className="eyebrow text-[#dfb977]">{t.hero.eyebrow}</div>
-            <h1 className="font-editorial mt-5 text-[clamp(3.3rem,6.4vw,5.8rem)] leading-[0.95] font-normal tracking-tight text-[#fbf3e8]">
+            <div className="eyebrow text-[#f0cf8f]">{t.hero.eyebrow}</div>
+            <h1 className="font-editorial mt-4 text-[clamp(2.65rem,6.2vw,5.6rem)] leading-[0.96] font-normal tracking-tight text-[#fbf3e8] sm:mt-5">
               {t.hero.titleLine1}
               <br />
               <em className="italic text-[#e8b8a8]">{t.hero.titleAccent}</em>

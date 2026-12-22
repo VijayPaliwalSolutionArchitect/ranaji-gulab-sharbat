@@ -20,6 +20,15 @@ export function ConsentBanner() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   async function save(next: { functional: boolean; analytics: boolean; marketing: boolean }) {
     localStorage.setItem("ranaji_cmp_v2", JSON.stringify({ ...next, savedAt: Date.now() }));
     setOpen(false);
@@ -35,8 +44,9 @@ export function ConsentBanner() {
   return (
     <div
       role="dialog"
+      aria-modal="false"
       aria-label="Privacy & Cookie Preferences"
-      className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-2xl rounded-sm border border-[var(--rose)]/50 bg-[var(--bg-surface)] p-5 shadow-2xl md:right-auto md:max-w-lg"
+      className="animate-panel-enter fixed inset-x-3 bottom-3 z-50 rounded-sm border border-[var(--rose)]/50 bg-[var(--bg-surface)] p-4 shadow-2xl sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-lg sm:p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-[var(--wine)] uppercase tracking-wider">
