@@ -12,7 +12,6 @@ import {
   Moon,
   Search,
   ShieldCheck,
-  Flower2,
 } from "lucide-react";
 import { useApp } from "@/components/AppProviders";
 import { getDictionary } from "@/lib/i18n";
@@ -56,7 +55,12 @@ export function SiteHeader() {
             className="flex min-w-0 shrink-0 items-center gap-2 text-[#a8244b] dark:text-[#e2b878]"
             aria-label="RANAJI Home"
           >
-            <Flower2 className="h-5 w-5 shrink-0 text-[var(--gold)]" strokeWidth={1.6} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo.png"
+              alt="RANAJI Brand Logo"
+              className="h-8 w-8 shrink-0 rounded-lg bg-white/95 object-contain p-0.5 shadow-xs"
+            />
             <span className="font-editorial text-xl font-medium tracking-[0.12em] text-[var(--wine)] sm:text-2xl sm:tracking-[0.14em]">
               RANAJI
             </span>
