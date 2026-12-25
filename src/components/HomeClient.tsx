@@ -18,6 +18,7 @@ import { useApp } from "@/components/AppProviders";
 import { getDictionary } from "@/lib/i18n";
 import { BottleFallback } from "@/components/BottleFallback";
 import { RoseBotanicalDrift } from "@/components/RoseBotanicalDrift";
+import { ScrollProgressBar, RevealSection, StaggerGroup, StaggerItem } from "@/components/motion/MotionPrimitives";
 import { formatINR } from "@/lib/format";
 
 const Bottle3DHero = dynamic(
@@ -55,6 +56,7 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
 
   return (
     <>
+      <ScrollProgressBar />
       {/* HERO BAND — Luminous Chaitri Rose Red + 3D Flying Roses & Leaves (Claude-Fable Mode) */}
       <section className="mewar-hero-bg relative overflow-hidden text-[#fff7f5]">
         <RoseBotanicalDrift />
@@ -96,7 +98,8 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
       </section>
 
       {/* SIGNATURE POUR STORY */}
-      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
+      <RevealSection>
+        <section className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
             <div className="eyebrow">The signature pour</div>
@@ -134,11 +137,12 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
           </div>
         </div>
       </section>
+      </RevealSection>
 
       {/* SERVING RITUALS (Dark Mewar Band) */}
       <section className="bg-[var(--bg-dark-band)] py-24 text-[#f5ebde]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="max-w-2xl">
+          <RevealSection className="max-w-2xl">
             <div className="eyebrow text-[#d9b574]">A simple ritual</div>
             <h2 className="font-editorial mt-3 text-[clamp(2.2rem,4vw,3.4rem)] leading-[1.08]">
               Two classic ways to make it yours.
@@ -147,9 +151,9 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
               Serve chilled with water for a crisp welcome sharbat, or stir into chilled milk for
               a rich rose milk. Follow the tested serving ratio printed on the final bottle label.
             </p>
-          </div>
+          </RevealSection>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <StaggerGroup className="mt-12 grid gap-6 md:grid-cols-3">
             {[
               {
                 num: "01",
@@ -170,7 +174,7 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
                 desc: "Top gently with sparkling water and a twist of citrus peel for hospitality service.",
               },
             ].map((item) => (
-              <div
+              <StaggerItem
                 key={item.num}
                 className="rounded-sm border border-[#d5ab66]/25 bg-[#8c1f42]/60 p-7"
               >
@@ -180,9 +184,9 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
                 </div>
                 <h3 className="font-editorial mt-4 text-2xl">{item.title}</h3>
                 <p className="mt-2 text-xs leading-6 text-[#d6c2b4]">{item.desc}</p>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
 
           <div className="mt-10">
             <Link href="/recipes" className="btn-outline-light">

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { BottleFallback } from "@/components/BottleFallback";
 import { useApp } from "@/components/AppProviders";
 import { formatINR } from "@/lib/format";
@@ -30,6 +31,7 @@ interface ShopProduct {
 export function ShopClient({ products }: { products: ShopProduct[] }) {
   const { addToCart } = useApp();
   const [filter, setFilter] = useState<"ALL" | "ACTIVE" | "COMING_SOON">("ALL");
+  const prefersReducedMotion = useReducedMotion();
 
   const visible = products.filter((p) => {
     if (filter === "ALL") return true;
@@ -54,20 +56,32 @@ export function ShopClient({ products }: { products: ShopProduct[] }) {
       <section className="mx-auto max-w-7xl px-6 py-14 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-6">
           <div className="flex flex-wrap gap-2">
-            {(["ALL", "ACTIVE", "COMING_SOON"] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setFilter(tab)}
-                className={`rounded-sm border px-4 py-2 text-[10px] font-semibold tracking-[0.16em] uppercase cursor-pointer ${
-                  filter === tab
-                    ? "border-[#a8244b] bg-[#a8244b] text-white"
-                    : "border-[var(--line)] hover:border-[var(--gold)]"
-                }`}
-              >
-                {tab === "ALL" ? "All Items" : tab === "ACTIVE" ? "Open for Pilot" : "Coming Soon"}
-              </button>
-            ))}
+            {(["ALL", "ACTIVE", "COMING_SOON"] as const).map((tab) => {
+              const active = filter === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setFilter(tab)}
+                  className={`relative rounded-sm border px-4 py-2 text-[10px] font-semibold tracking-[0.16em] uppercase cursor-pointer transition-colors ${
+                    active
+                      ? "border-[#a8244b] text-white"
+                      : "border-[var(--line)] hover:border-[var(--rose)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="shop-filter-pill"
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute inset-0 -z-0 rounded-[1px] bg-[#a8244b]"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {tab === "ALL" ? "All Items" : tab === "ACTIVE" ? "Open for Pilot" : "Coming Soon"}
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <span className="text-xs text-[var(--ink-secondary)]">
             Use coupon <code className="rounded bg-[var(--bg-cream)] px-1.5 py-0.5 font-mono">MEWAR10</code> for 10% off pilot test orders ≥ ₹999
@@ -82,7 +96,15 @@ export function ShopClient({ products }: { products: ShopProduct[] }) {
               p.slug === "khas" ? "khas" : p.slug === "mewar-gift-box" ? "gift" : "gulab";
 
             return (
-              <article key={p.id} className="mewar-card flex flex-col p-5">
+              <motion.article
+                key={p.id}
+                layout={!prefersReducedMotion}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+                className="mewar-card flex flex-col p-5"
+              >
                 <Link
                   href={`/product/${p.slug}`}
                   className="flex h-64 items-center justify-center rounded-xs bg-gradient-to-br from-[#f2e5d3] to-[#e4ceba] p-4"
@@ -140,7 +162,7 @@ export function ShopClient({ products }: { products: ShopProduct[] }) {
                     )}
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

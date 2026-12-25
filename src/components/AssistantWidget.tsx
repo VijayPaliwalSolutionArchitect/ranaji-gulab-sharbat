@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Sparkles,
   X,
@@ -50,6 +51,7 @@ function renderFormattedText(text: string) {
 
 export function AssistantWidget() {
   const { chatOpen, setChatOpen, user, showToast } = useApp();
+  const prefersReducedMotion = useReducedMotion();
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       role: "assistant",
@@ -175,22 +177,30 @@ export function AssistantWidget() {
 
   return (
     <>
-      <button
+      <motion.button
         type="button"
         onClick={() => setChatOpen(!chatOpen)}
-        className="fixed right-5 bottom-5 z-40 flex items-center gap-2 rounded-full border border-[#e3c389]/60 bg-gradient-to-r from-[#c99d58] to-[#b1823e] px-5 py-3.5 text-xs font-bold tracking-wider text-[#241510] uppercase shadow-xl transition-transform hover:scale-105 cursor-pointer"
+        whileHover={prefersReducedMotion ? undefined : { scale: 1.04, y: -2 }}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+        transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+        className="fixed right-5 bottom-5 z-40 flex items-center gap-2 rounded-full border border-[#e3c389]/60 bg-gradient-to-r from-[#c99d58] to-[#b1823e] px-5 py-3.5 text-xs font-bold tracking-wider text-[#241510] uppercase shadow-xl cursor-pointer"
         aria-label="Open RANAJI product assistant"
       >
         <Sparkles className="h-4 w-4" />
         <span>Ask RANAJI</span>
-      </button>
+      </motion.button>
 
-      {chatOpen && (
-        <div
-          role="dialog"
-          aria-label="RANAJI Product Assistant"
-          className="fixed right-4 bottom-20 z-50 flex h-[520px] max-h-[78vh] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] shadow-2xl"
-        >
+      <AnimatePresence>
+        {chatOpen && (
+          <motion.div
+            role="dialog"
+            aria-label="RANAJI Product Assistant"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed right-4 bottom-20 z-50 flex h-[520px] max-h-[78vh] w-[min(380px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] shadow-2xl"
+          >
           <div className="flex items-start justify-between bg-[#861c3d] px-5 py-4 text-[#f8eee3]">
             <div>
               <div className="flex items-center gap-1.5 font-semibold text-sm">
@@ -341,8 +351,9 @@ export function AssistantWidget() {
               <Send className="h-3.5 w-3.5" />
             </button>
           </form>
-        </div>
-      )}
+        </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

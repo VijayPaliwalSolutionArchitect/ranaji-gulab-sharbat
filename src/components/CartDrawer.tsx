@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useApp } from "@/components/AppProviders";
 import { formatINR } from "@/lib/format";
@@ -9,19 +10,40 @@ import { FREE_SHIPPING_THRESHOLD_PAISE } from "@/lib/constants";
 
 export function CartDrawer() {
   const { cart, cartOpen, setCartOpen, updateCartQty, removeFromCart } = useApp();
+  const prefersReducedMotion = useReducedMotion();
 
-  if (!cartOpen) return null;
+  useEffect(() => {
+    if (!cartOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCartOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cartOpen, setCartOpen]);
 
   const subtotal = cart.reduce((sum, i) => sum + i.unitPricePaise * i.quantity, 0);
   const remainingForFreeShip = Math.max(0, FREE_SHIPPING_THRESHOLD_PAISE - subtotal);
+  const shipProgress = Math.min(1, subtotal / Math.max(1, FREE_SHIPPING_THRESHOLD_PAISE));
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping Bag">
-      <div
-        className="fixed inset-0 bg-black/55 backdrop-blur-xs"
-        onClick={() => setCartOpen(false)}
-      />
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[var(--line)] bg-[var(--bg-page)] shadow-2xl">
+    <AnimatePresence>
+      {cartOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping Bag">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 bg-black/55 backdrop-blur-xs"
+            onClick={() => setCartOpen(false)}
+          />
+          <motion.aside
+            initial={prefersReducedMotion ? false : { x: "100%" }}
+            animate={{ x: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { x: "100%" }}
+            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[var(--line)] bg-[var(--bg-page)] shadow-2xl"
+          >
         <div className="flex items-center justify-between border-b border-[var(--line)] px-6 py-5">
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-4 w-4 text-[var(--gold)]" />
@@ -40,7 +62,7 @@ export function CartDrawer() {
         </div>
 
         {cart.length > 0 && (
-          <div className="border-b border-[var(--line)] bg-[var(--bg-cream)] px-6 py-2.5 text-[11px] text-[var(--ink-secondary)]">
+          <div className="border-b border-[var(--line)] bg-[var(--bg-cream)] px-6 py-3 text-[11px] text-[var(--ink-secondary)]">
             {remainingForFreeShip === 0 ? (
               <span className="font-medium text-[#426b4a]">
                 Complimentary pilot shipping unlocked.
@@ -50,6 +72,14 @@ export function CartDrawer() {
                 Add <strong>{formatINR(remainingForFreeShip)}</strong> more for complimentary pilot shipping.
               </span>
             )}
+            <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--line)]">
+              <motion.div
+                className="h-full origin-left bg-gradient-to-r from-[var(--wine)] to-[var(--gold)]"
+                initial={false}
+                animate={{ scaleX: shipProgress }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              />
+            </div>
           </div>
         )}
 
@@ -153,7 +183,9 @@ export function CartDrawer() {
             </div>
           </div>
         )}
-      </aside>
-    </div>
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }

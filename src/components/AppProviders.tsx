@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import type { Locale } from "@/lib/i18n";
 
 export interface CartClientItem {
@@ -202,16 +203,25 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         showToast,
       }}
     >
-      {children}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-sm border border-[#d5ab66]/60 bg-[#7a1836] px-5 py-3 text-xs tracking-wide text-[#f8eee3] shadow-2xl"
-        >
-          {toast}
-        </div>
-      )}
+      <MotionConfig reducedMotion="user">
+        {children}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              key={toast}
+              role="status"
+              aria-live="polite"
+              initial={{ opacity: 0, y: 14, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.97 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-sm border border-[#d5ab66]/60 bg-[#7a1836] px-5 py-3 text-xs tracking-wide text-[#f8eee3] shadow-2xl"
+            >
+              {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </MotionConfig>
     </AppContext.Provider>
   );
 }
