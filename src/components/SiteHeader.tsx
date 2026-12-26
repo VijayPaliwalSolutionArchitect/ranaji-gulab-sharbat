@@ -58,8 +58,10 @@ export function SiteHeader() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/logo.png"
-              alt="RANAJI Brand Logo"
-              className="h-8 w-8 shrink-0 rounded-lg bg-white/95 object-contain p-0.5 shadow-xs"
+              alt="RANAJI Crest"
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-sm object-cover ring-1 ring-[var(--gold)]/45 shadow-xs"
             />
             <span className="font-editorial text-xl font-medium tracking-[0.12em] text-[var(--wine)] sm:text-2xl sm:tracking-[0.14em]">
               RANAJI

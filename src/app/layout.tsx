@@ -24,14 +24,33 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: "RANAJI",
+    images: [
+      {
+        url: "/og-cover.jpg",
+        width: 1200,
+        height: 630,
+        alt: "RANAJI — Mewar Chaitri Gulab Sharbat",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "RANAJI — A Taste Born in Mewar",
+    description:
+      "Chaitri Gulab rose sharbat concentrate from Nathdwara, Rajasthan. Small-batch pilot with QR traceability.",
+    images: ["/og-cover.jpg"],
   },
   robots: {
     index: true,
     follow: true,
   },
   icons: {
-    icon: "/favicon.ico",
-    apple: "/brand/logo.png",
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/brand/favicon.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
   },
 };
 

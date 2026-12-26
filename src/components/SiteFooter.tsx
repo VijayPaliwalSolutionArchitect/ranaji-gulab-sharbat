@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Flower2 } from "lucide-react";
 import { useApp } from "@/components/AppProviders";
 
 export function SiteFooter() {
@@ -37,8 +36,14 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-2">
-              <Flower2 className="h-5 w-5 text-[#d5ab66]" strokeWidth={1.6} />
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/brand/logo.png"
+                alt="RANAJI Mewar Crest"
+                width={40}
+                height={40}
+                className="h-10 w-10 shrink-0 rounded-sm object-cover ring-1 ring-[#d5ab66]/45"
+              />
               <span className="font-editorial text-2xl tracking-[0.14em] text-[#f4e4ce]">
                 RANAJI
               </span>
