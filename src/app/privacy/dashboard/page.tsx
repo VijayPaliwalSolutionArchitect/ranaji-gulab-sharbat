@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, Download, Trash2 } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 import { useApp } from "@/components/AppProviders";
 import { formatDate } from "@/lib/format";
 
@@ -61,12 +62,16 @@ export default function PrivacyDashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-16">
-      <div className="eyebrow">GDPR · India DPDP 2023 · CCPA/CPRA</div>
-      <h1 className="font-editorial mt-2 text-5xl text-[var(--wine)]">Privacy &amp; Data Rights Center</h1>
-      <p className="mt-3 text-sm leading-7 text-[var(--ink-secondary)]">
-        Exercise your right to access, export, rectify, or delete personal data. View our{" "}
-        <Link href="/privacy/vendors" className="underline text-[var(--wine)]">subprocessor register</Link>.
+    <>
+      <PageHero
+        tier="internal"
+        eyebrow="GDPR · India DPDP 2023 · CCPA/CPRA"
+        title="Privacy & Data Rights Center"
+        subtitle="Exercise your right to access, export, rectify, or delete personal data."
+      />
+      <div className="sym-container-internal">
+      <p className="text-sm leading-7 text-[var(--ink-secondary)]">
+        View our <Link href="/privacy/vendors" className="underline text-[var(--wine)]">subprocessor register</Link> or submit a request below.
       </p>
 
       {!user ? (
@@ -122,6 +127,7 @@ export default function PrivacyDashboardPage() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

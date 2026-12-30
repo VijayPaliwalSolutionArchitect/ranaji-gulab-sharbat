@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Gift, CheckCircle2 } from "lucide-react";
 import { BottleFallback } from "@/components/BottleFallback";
+import { PageHero } from "@/components/PageHero";
 import { formatINR } from "@/lib/format";
 
 export default function GiftStudioPage() {
@@ -35,17 +36,14 @@ export default function GiftStudioPage() {
 
   return (
     <>
-      <div className="mewar-hero-bg py-16 text-[#fff6f8]">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="eyebrow text-[#f4d491]">UX-10 &amp; CHK-06 · Recipient Chooses Address &amp; Date</div>
-          <h1 className="font-editorial mt-2 text-5xl">Gift Studio</h1>
-          <p className="mt-2 max-w-xl text-sm text-[#fae2e8]">
-            Design a Chaitri Gulab keepsake box. Generate a private recipient link where they enter their own delivery address and preferred date — zero prices ever shown!
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="UX-10 & CHK-06 · Recipient Chooses Address & Date"
+        title="Gift Studio"
+        subtitle="Design a Chaitri Gulab keepsake box. Generate a private recipient link where they enter their own delivery address and preferred date — zero prices ever shown!"
+      />
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-12">
+      <section className="sym-container-major grid gap-10 lg:grid-cols-12">
         <div className="flex flex-col items-center justify-center rounded-sm border border-[var(--line)] bg-gradient-to-br from-[#fdeef2] to-[#f4d8df] p-10 lg:col-span-5">
           <BottleFallback variant="gift" size="md" />
           <div className="mt-4 text-center">

@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 import { prisma } from "@/server/db";
 
 export const dynamic = "force-dynamic";
@@ -14,20 +15,14 @@ export default async function RecipesPage() {
 
   return (
     <>
-      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="eyebrow text-[#d9b574]">Water · Milk · Spritz</div>
-          <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
-            Serving rituals &amp; recipes.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#d9c4b4]">
-            Simple, memorable ways to enjoy Chaitri Gulab concentrate. Exact dilution ratios will be
-            locked to the approved bottle label after final tasting validation.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="Water · Milk · Spritz"
+        title="Serving rituals & recipes."
+        subtitle="Simple, memorable ways to enjoy Chaitri Gulab concentrate. Exact dilution ratios will be locked to the approved bottle label after final tasting validation."
+      />
 
-      <section className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+      <section className="sym-container-major">
         <div className="grid gap-6 md:grid-cols-3">
           {recipes.map((r) => (
             <Link key={r.slug} href={`/recipes/${r.slug}`} className="mewar-card flex flex-col p-7">

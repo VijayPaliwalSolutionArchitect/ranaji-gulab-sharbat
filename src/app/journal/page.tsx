@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 import { prisma } from "@/server/db";
 import { formatDate } from "@/lib/format";
 
@@ -15,19 +16,14 @@ export default async function JournalPage() {
 
   return (
     <>
-      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="eyebrow text-[#d9b574]">Notes from Nathdwara</div>
-          <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
-            Journal
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#d9c4b4]">
-            Honest dispatches on small-batch craft, traceability and building a regional Mewar brand.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="Notes from Nathdwara"
+        title="Journal"
+        subtitle="Honest dispatches on small-batch craft, traceability and building a regional Mewar brand."
+      />
 
-      <section className="mx-auto max-w-5xl px-6 py-16 lg:px-8">
+      <section className="sym-container-internal">
         <div className="space-y-6">
           {posts.map((post) => (
             <Link key={post.slug} href={`/journal/${post.slug}`} className="mewar-card block p-8">

@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 
 export const metadata = { title: "Our Making" };
 
@@ -30,23 +31,17 @@ const stages = [
 export default function MakingPage() {
   return (
     <>
-      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="eyebrow text-[#d9b574]">From maker to moment</div>
-          <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
-            Our making story.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#d9c4b4]">
-            A transparent look at the people, ingredients, preparation and quality checks behind
-            every bottle — publishing only steps the manufacturer can verify.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="From maker to moment"
+        title="Our making story."
+        subtitle="A transparent look at the people, ingredients, preparation and quality checks behind every bottle — publishing only steps the manufacturer can verify."
+      />
 
-      <section className="mx-auto max-w-7xl px-6 py-20 lg:px-8">
+      <section className="sym-container-major">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {stages.map((s) => (
-            <div key={s.n} className="border-t-2 border-[var(--gold)] bg-[var(--bg-surface)] p-6 shadow-xs">
+            <div key={s.n} className="mewar-card border-t-2 border-t-[var(--gold)] p-6">
               <div className="font-editorial text-4xl text-[var(--gold)]">{s.n}</div>
               <h2 className="font-editorial mt-3 text-2xl text-[var(--wine)]">{s.title}</h2>
               <p className="mt-2 text-xs leading-6 text-[var(--ink-secondary)]">{s.desc}</p>
@@ -54,7 +49,7 @@ export default function MakingPage() {
           ))}
         </div>
 
-        <div className="mt-16 rounded-sm bg-[#7a1836] p-8 text-[#f7ede1] sm:p-12">
+        <div className="band-hero mt-16 rounded-sm border border-[var(--line-dark)] p-8 sm:p-12">
           <div className="grid items-center gap-8 md:grid-cols-2">
             <div>
               <div className="eyebrow text-[#d9b574]">Launch Gate Discipline</div>

@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Calculator, ArrowLeft } from "lucide-react";
+import { Calculator } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 import { formatINR } from "@/lib/format";
 
 export default function PourCostPage() {
@@ -17,19 +18,17 @@ export default function PourCostPage() {
   const grossMarginPct = menuPriceRupees > 0 ? ((menuPriceRupees - costPerServe) / menuPriceRupees) * 100 : 0;
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-16">
-      <Link href="/wholesale" className="inline-flex items-center gap-1.5 text-xs text-[var(--gold)] uppercase tracking-wider">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Wholesale Portal
-      </Link>
-      <div className="eyebrow mt-4">HOS-01 · Hospitality B2B Value Tool</div>
-      <h1 className="font-editorial mt-2 text-5xl text-[var(--wine)] flex items-center gap-2">
-        <Calculator className="h-8 w-8 text-[var(--rose)]" /> Pour-Cost &amp; Margin Calculator
-      </h1>
-      <p className="mt-2 text-xs text-[var(--ink-secondary)]">
-        Plan mocktail or welcome-drink economics per 500 ml bottle. Numbers are planning estimates excluding ice/garnish/milk/staff overhead.
-      </p>
-
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
+    <>
+      <PageHero
+        tier="internal"
+        backHref="/wholesale"
+        backLabel="Back to Wholesale Portal"
+        eyebrow="HOS-01 · Hospitality B2B Value Tool"
+        title="Pour-Cost & Margin Calculator"
+        subtitle="Plan mocktail or welcome-drink economics per 500 ml bottle. Numbers are planning estimates excluding ice/garnish/milk/staff overhead."
+      />
+      <div className="sym-container-internal">
+      <div className="grid gap-6 md:grid-cols-2">
         <div className="mewar-card space-y-4 p-6 text-xs">
           <div>
             <label className="font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">Wholesale Bottle Cost (₹)</label>
@@ -68,6 +67,7 @@ export default function PourCostPage() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

@@ -139,8 +139,8 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
       </section>
       </RevealSection>
 
-      {/* SERVING RITUALS (Dark Mewar Band) */}
-      <section className="bg-[var(--bg-dark-band)] py-24 text-[#f5ebde]">
+      {/* SERVING RITUALS (Dark Mewar / Azure Band) */}
+      <section className="band-dark py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <RevealSection className="max-w-2xl">
             <div className="eyebrow text-[#d9b574]">A simple ritual</div>
@@ -176,7 +176,7 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
             ].map((item) => (
               <StaggerItem
                 key={item.num}
-                className="rounded-sm border border-[#d5ab66]/25 bg-[#8c1f42]/60 p-7"
+                className="rounded-sm border border-[var(--line-dark)] bg-white/6 p-7 backdrop-blur-xs"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-editorial text-3xl text-[#d9b574]">{item.num}</span>
@@ -362,7 +362,7 @@ export function HomeClient({ products, recipes, testimonials }: HomeClientProps)
           </div>
 
           <div className="lg:col-span-5">
-            <div className="flex h-full flex-col justify-between rounded-sm bg-[#7a1836] p-8 text-[#f7ede1]">
+            <div className="band-hero flex h-full flex-col justify-between rounded-sm border border-[var(--line-dark)] p-8">
               <div>
                 <Hotel className="h-7 w-7 text-[#d9b574]" strokeWidth={1.4} />
                 <div className="eyebrow mt-4 text-[#d9b574]">Hotels · Cafes · Events</div>

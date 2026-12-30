@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Mail, MapPin, Hotel, QrCode, CheckCircle2 } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -43,17 +44,14 @@ export default function ContactPage() {
 
   return (
     <>
-      <div className="bg-[#7a1836] py-14 text-[#f8eee3]">
-        <div className="mx-auto max-w-5xl px-6">
-          <div className="eyebrow text-[#d9b574]">Support</div>
-          <h1 className="font-editorial mt-2 text-5xl">Contact RANAJI</h1>
-          <p className="mt-3 text-sm text-[#d9c4b4]">
-            Direct human support for orders, bottle advisories, allergen queries and hospitality enquiries.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="internal"
+        eyebrow="Support"
+        title="Contact RANAJI"
+        subtitle="Direct human support for orders, bottle advisories, allergen queries and hospitality enquiries."
+      />
 
-      <section className="mx-auto max-w-5xl px-6 py-16">
+      <section className="sym-container-internal">
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
             <div className="mewar-card p-6">

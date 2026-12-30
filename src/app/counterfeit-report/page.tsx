@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ShieldAlert, CheckCircle2 } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 
 export default function CounterfeitReportPage() {
   const [form, setForm] = useState({ codeEntered: "", city: "", reporterEmail: "", notes: "" });
@@ -19,12 +20,14 @@ export default function CounterfeitReportPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16">
-      <div className="eyebrow">TRC-10 · Brand Protection</div>
-      <h1 className="font-editorial mt-2 text-5xl text-[var(--wine)]">Report a Suspicious Bottle</h1>
-      <p className="mt-2 text-xs text-[var(--ink-secondary)]">
-        If a QR code failed verification, showed an unexpected batch, or the tamper seal appeared altered, submit details here for immediate QA investigation.
-      </p>
+    <>
+      <PageHero
+        tier="internal"
+        eyebrow="TRC-10 · Brand Protection"
+        title="Report a Suspicious Bottle"
+        subtitle="If a QR code failed verification, showed an unexpected batch, or the tamper seal appeared altered, submit details here for immediate QA investigation."
+      />
+      <div className="sym-container-internal max-w-3xl">
 
       {ref ? (
         <div className="mewar-card mt-8 p-8 text-center">
@@ -45,6 +48,7 @@ export default function CounterfeitReportPage() {
           </button>
         </form>
       )}
-    </div>
+      </div>
+    </>
   );
 }

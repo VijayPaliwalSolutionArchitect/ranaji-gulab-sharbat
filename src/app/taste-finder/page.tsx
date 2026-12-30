@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Sparkles, ArrowRight } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 
 export default function TasteFinderPage() {
   const [sweetness, setSweetness] = useState<"LIGHT" | "BALANCED" | "RICH">("BALANCED");
@@ -20,12 +21,14 @@ export default function TasteFinderPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
-      <div className="eyebrow">UX-13 · Zero Email Gate</div>
-      <h1 className="font-editorial mt-2 text-5xl text-[var(--wine)]">Taste Finder Quiz</h1>
-      <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-        Three quick choices to match your ideal Chaitri Gulab serve and format.
-      </p>
+    <>
+      <PageHero
+        tier="major"
+        eyebrow="UX-13 · Zero Email Gate"
+        title="Taste Finder Quiz"
+        subtitle="Three quick choices to match your ideal Chaitri Gulab serve and format."
+      />
+      <div className="sym-container-internal">
 
       <div className="mewar-card mt-8 space-y-6 p-7 text-xs">
         <div>
@@ -78,6 +81,7 @@ export default function TasteFinderPage() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

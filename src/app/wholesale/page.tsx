@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Building2, FileText } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 import { useApp } from "@/components/AppProviders";
 import { formatINR } from "@/lib/format";
 
@@ -75,9 +76,14 @@ export default function WholesalePortalPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-16">
-      <div className="eyebrow">B2B-01..06 · Tier Pricing · MOQ · Net-30 Terms</div>
-      <h1 className="font-editorial mt-2 text-5xl text-[var(--wine)]">Wholesale Portal</h1>
+    <>
+      <PageHero
+        tier="major"
+        eyebrow="B2B-01..06 · Tier Pricing · MOQ · Net-30 Terms"
+        title="Wholesale Portal"
+        subtitle="Verified B2B partner pricing, MOQ allocations, net-30 terms, and export RFQ workflow."
+      />
+      <div className="sym-container-major">
 
       {data && (
         <div className="mt-8 grid gap-6 lg:grid-cols-12">
@@ -156,6 +162,7 @@ export default function WholesalePortalPage() {
           </form>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

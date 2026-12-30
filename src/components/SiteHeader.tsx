@@ -45,7 +45,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40">
-      <div className="bg-[#681531] px-3 py-2 text-center text-[9.5px] leading-snug tracking-[0.09em] text-[#eedfc9] uppercase sm:px-4 sm:text-[10px] sm:tracking-[0.2em]">
+      <div className="band-announcement px-3 py-2 text-center text-[9.5px] leading-snug tracking-[0.09em] uppercase sm:px-4 sm:text-[10px] sm:tracking-[0.2em]">
         {t.announcement}
       </div>
       <div className="border-b border-[var(--line)] bg-[var(--bg-page)]/92 backdrop-blur-md">
@@ -114,10 +114,12 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[var(--line)] text-[var(--ink-primary)] hover:border-[var(--rose)] cursor-pointer"
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              className="flex h-9 shrink-0 items-center gap-1.5 rounded-sm border border-[var(--line)] px-2.5 text-[10px] font-semibold tracking-wider text-[var(--ink-primary)] uppercase hover:border-[var(--rose)] cursor-pointer"
+              aria-label={`Switch to ${theme === "light" ? "Azure (midnight)" : "Amber (daylight)"} theme`}
+              title={`Theme: ${theme === "light" ? "Amber" : "Azure"}`}
             >
-              {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              {theme === "light" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5 text-[var(--gold)]" />}
+              <span className="hidden xl:inline">{theme === "light" ? "Amber" : "Azure"}</span>
             </button>
 
             {user && ["ADMIN", "OPERATOR"].includes(user.role) && (

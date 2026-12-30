@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { RotateCcw, CheckCircle2 } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 
 export default function ReturnsWizardPage() {
   const [form, setForm] = useState({
@@ -26,12 +27,14 @@ export default function ReturnsWizardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16">
-      <div className="eyebrow">ORD-02 · Post-Purchase Self-Serve</div>
-      <h1 className="font-editorial mt-2 text-5xl text-[var(--wine)]">Returns &amp; RMA Wizard</h1>
-      <p className="mt-2 text-xs leading-6 text-[var(--ink-secondary)]">
-        Consumable food items are eligible for replacement or refund for transit damage, leaking tamper seals, wrong item, or verified quality issues.
-      </p>
+    <>
+      <PageHero
+        tier="internal"
+        eyebrow="ORD-02 · Post-Purchase Self-Serve"
+        title="Returns & RMA Wizard"
+        subtitle="Consumable food items are eligible for replacement or refund for transit damage, leaking tamper seals, wrong item, or verified quality issues."
+      />
+      <div className="sym-container-internal max-w-3xl">
 
       {rmaCode ? (
         <div className="mewar-card mt-8 p-8 text-center">
@@ -61,6 +64,7 @@ export default function ReturnsWizardPage() {
           </button>
         </form>
       )}
-    </div>
+      </div>
+    </>
   );
 }

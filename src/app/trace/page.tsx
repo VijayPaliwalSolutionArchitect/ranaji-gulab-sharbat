@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from "react
 import { useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
+import { PageHero } from "@/components/PageHero";
 import {
   Camera,
   Upload,
@@ -203,20 +204,14 @@ function TraceInner() {
 
   return (
     <>
-      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
-        <div className="mx-auto max-w-6xl px-6 lg:px-8">
-          <div className="eyebrow text-[#d9b574]">First-Party Bottle Identity</div>
-          <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
-            Know your bottle.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#d9c4b4]">
-            Scan the opaque QR code on your bottle, upload a photo of the code, or type the batch
-            code manually to inspect approved public batch facts.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="First-Party Bottle Identity"
+        title="Know your bottle."
+        subtitle="Scan the opaque QR code on your bottle, upload a photo of the code, or type the batch code manually to inspect approved public batch facts."
+      />
 
-      <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8">
+      <section className="sym-container-major">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-8">
             <div className="mewar-card p-7">

@@ -1,26 +1,21 @@
 import React from "react";
 import Link from "next/link";
 import { Flower2, ArrowRight } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 
 export const metadata = { title: "Our Story" };
 
 export default function OurStoryPage() {
   return (
     <>
-      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="eyebrow text-[#d9b574]">Nathdwara · Mewar, Rajasthan</div>
-          <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
-            Rooted in place. Honest in craft.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#d9c4b4]">
-            A locally loved Chaitri Gulab rose sharbat, thoughtfully presented for a wider audience —
-            without inventing royal mythology or unverified heritage claims.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="Nathdwara · Mewar, Rajasthan"
+        title="Rooted in place. Honest in craft."
+        subtitle="A locally loved Chaitri Gulab rose sharbat, thoughtfully presented for a wider audience — without inventing royal mythology or unverified heritage claims."
+      />
 
-      <section className="mx-auto max-w-5xl px-6 py-20 lg:px-8">
+      <section className="sym-container-major">
         <div className="grid gap-10 md:grid-cols-2">
           <div>
             <div className="eyebrow">The Origin Partner</div>

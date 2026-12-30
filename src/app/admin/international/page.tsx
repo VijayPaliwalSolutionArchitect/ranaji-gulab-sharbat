@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Globe, ArrowLeft, ShieldAlert, TrendingUp, Tag } from "lucide-react";
+import { Globe, ShieldAlert, TrendingUp, Tag } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 import { useApp } from "@/components/AppProviders";
 
 interface FxRow {
@@ -94,18 +95,16 @@ export default function AdminInternationalPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-12">
-      <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs text-[var(--gold)] uppercase tracking-wider">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Admin Console
-      </Link>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="eyebrow">v2.0 Global Command Hub</div>
-          <h1 className="font-editorial text-5xl text-[var(--wine)] flex items-center gap-2">
-            <Globe className="h-9 w-9 text-[var(--rose)]" /> International Ops &amp; Compliance
-          </h1>
-        </div>
-      </div>
+    <>
+      <PageHero
+        tier="internal"
+        wide
+        backHref="/admin"
+        backLabel="Back to Admin Console"
+        eyebrow="v2.0 Global Command Hub"
+        title="International Ops & Compliance"
+      />
+      <div className="sym-container-major">
 
       {/* 1. FX & Margin Simulator */}
       <section className="mewar-card mt-8 p-6">
@@ -255,6 +254,7 @@ export default function AdminInternationalPage() {
           </div>
         </section>
       )}
-    </div>
+      </div>
+    </>
   );
 }

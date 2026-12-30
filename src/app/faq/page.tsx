@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { PageHero } from "@/components/PageHero";
 import { prisma } from "@/server/db";
 
 export const dynamic = "force-dynamic";
@@ -27,17 +28,14 @@ export default async function FaqPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <div className="bg-[#7a1836] py-14 text-[#f8eee3]">
-        <div className="mx-auto max-w-4xl px-6">
-          <div className="eyebrow text-[#d9b574]">Approved Knowledge Base</div>
-          <h1 className="font-editorial mt-2 text-5xl">Frequently Asked Questions</h1>
-          <p className="mt-3 text-sm text-[#d9c4b4]">
-            These exact approved records also power the RANAJI Product Assistant.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="internal"
+        eyebrow="Approved Knowledge Base"
+        title="Frequently Asked Questions"
+        subtitle="These exact approved records also power the RANAJI Product Assistant."
+      />
 
-      <section className="mx-auto max-w-4xl space-y-4 px-6 py-16">
+      <section className="sym-container-internal space-y-4">
         {docs.map((doc) => (
           <details key={doc.id} className="mewar-card group p-5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-editorial text-2xl text-[var(--wine)]">

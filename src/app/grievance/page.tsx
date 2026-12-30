@@ -1,23 +1,21 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldAlert, Clock } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 
 export const metadata = { title: "Grievance Officer" };
 
 export default function GrievancePage() {
   return (
     <>
-      <div className="mewar-hero-bg py-14 text-[#fff6f8]">
-        <div className="mx-auto max-w-4xl px-6">
-          <div className="eyebrow text-[#f4d491]">LGL-04 · Consumer Protection (E-Commerce) Rules</div>
-          <h1 className="font-editorial mt-2 text-5xl">Grievance Redressal Officer</h1>
-          <p className="mt-2 text-sm text-[#fae2e8]">
-            Statutory escalation path with 48-hour acknowledgement and 1-month resolution SLA.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="internal"
+        eyebrow="LGL-04 · Consumer Protection (E-Commerce) Rules"
+        title="Grievance Redressal Officer"
+        subtitle="Statutory escalation path with 48-hour acknowledgement and 1-month resolution SLA."
+      />
 
-      <section className="mx-auto max-w-4xl space-y-6 px-6 py-16 text-sm">
+      <section className="sym-container-internal space-y-6 text-sm">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="mewar-card p-6">
             <ShieldAlert className="h-5 w-5 text-[var(--wine)]" />

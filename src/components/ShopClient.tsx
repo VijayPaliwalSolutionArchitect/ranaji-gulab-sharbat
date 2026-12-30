@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { BottleFallback } from "@/components/BottleFallback";
+import { PageHero } from "@/components/PageHero";
 import { useApp } from "@/components/AppProviders";
 import { formatINR } from "@/lib/format";
 
@@ -40,20 +41,14 @@ export function ShopClient({ products }: { products: ShopProduct[] }) {
 
   return (
     <>
-      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="eyebrow text-[#d9b574]">The Collection</div>
-          <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
-            Bring Mewar home.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#d9c4b4]">
-            Pilot release from Nathdwara. Availability, monthly caps and per-order limits reflect
-            confirmed small-batch production capacity (&lt;100 L/month).
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="The Collection"
+        title="Bring Mewar home."
+        subtitle="Pilot release from Nathdwara. Availability, monthly caps and per-order limits reflect confirmed small-batch production capacity (<100 L/month)."
+      />
 
-      <section className="mx-auto max-w-7xl px-6 py-14 lg:px-8">
+      <section className="sym-container-major">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-6">
           <div className="flex flex-wrap gap-2">
             {(["ALL", "ACTIVE", "COMING_SOON"] as const).map((tab) => {

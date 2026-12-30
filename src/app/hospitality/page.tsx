@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { CheckCircle2, Hotel } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 
 export default function HospitalityPage() {
   const [form, setForm] = useState({
@@ -43,20 +44,14 @@ export default function HospitalityPage() {
 
   return (
     <>
-      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
-        <div className="mx-auto max-w-6xl px-6 lg:px-8">
-          <div className="eyebrow text-[#d9b574]">B2B · Hotels · Heritage Stays · Cafes</div>
-          <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
-            Bring a taste of Mewar to your table.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#d9c4b4]">
-            Request a Chaitri Gulab tasting kit for your property. Current pilot production is below
-            100 L/month, so we confirm tasting dates and allocations personally.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="B2B · Hotels · Heritage Stays · Cafes"
+        title="Bring a taste of Mewar to your table."
+        subtitle="Request a Chaitri Gulab tasting kit for your property. Current pilot production is below 100 L/month, so we confirm tasting dates and allocations personally."
+      />
 
-      <section className="mx-auto max-w-5xl px-6 py-16 lg:px-8">
+      <section className="sym-container-internal">
         {refCode ? (
           <div className="mewar-card mx-auto max-w-xl p-10 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-[#326b3f]" />

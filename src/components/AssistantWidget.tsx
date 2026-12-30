@@ -201,7 +201,7 @@ export function AssistantWidget() {
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="fixed right-4 bottom-20 z-50 flex h-[520px] max-h-[78vh] w-[min(380px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] shadow-2xl"
           >
-          <div className="flex items-start justify-between bg-[#861c3d] px-5 py-4 text-[#f8eee3]">
+          <div className="band-hero flex items-start justify-between border-b border-[var(--line-dark)] px-5 py-4">
             <div>
               <div className="flex items-center gap-1.5 font-semibold text-sm">
                 <Sparkles className="h-3.5 w-3.5 text-[#d5ab66]" />

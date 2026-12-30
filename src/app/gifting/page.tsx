@@ -2,26 +2,21 @@ import React from "react";
 import Link from "next/link";
 import { Gift, ArrowRight } from "lucide-react";
 import { BottleFallback } from "@/components/BottleFallback";
+import { PageHero } from "@/components/PageHero";
 
 export const metadata = { title: "Mewar Gifting" };
 
 export default function GiftingPage() {
   return (
     <>
-      <div className="bg-[#7a1836] py-16 text-[#f8eee3]">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="eyebrow text-[#d9b574]">Festive · Wedding · Corporate</div>
-          <h1 className="font-editorial mt-2 text-[clamp(2.8rem,5vw,4.5rem)] leading-none">
-            Mewar Hospitality Gift Box.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#d9c4b4]">
-            A keepsake presentation pairing one 500 ml bottle of Chaitri Gulab with a printed
-            serving-ritual card. Available in limited pilot quantities.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="Festive · Wedding · Corporate"
+        title="Mewar Hospitality Gift Box."
+        subtitle="A keepsake presentation pairing one 500 ml bottle of Chaitri Gulab with a printed serving-ritual card. Available in limited pilot quantities."
+      />
 
-      <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+      <section className="sym-container-major">
         <div className="grid items-center gap-12 md:grid-cols-2">
           <div className="flex items-center justify-center rounded-sm border border-[var(--line)] bg-gradient-to-br from-[#efe0cb] to-[#d9baa0] p-10">
             <BottleFallback variant="gift" size="md" />

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Gift, Search } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 import { formatINR } from "@/lib/format";
 
 export default function GiftCardsPage() {
@@ -41,17 +42,14 @@ export default function GiftCardsPage() {
 
   return (
     <>
-      <div className="mewar-hero-bg py-16 text-[#fff6f8]">
-        <div className="mx-auto max-w-5xl px-6">
-          <div className="eyebrow text-[#f4d491]">Diwali · Eid · Weddings · Global Gifting</div>
-          <h1 className="font-editorial mt-2 text-5xl">Digital Gift Cards</h1>
-          <p className="mt-2 max-w-xl text-sm text-[#fae2e8]">
-            Share Chaitri Gulab across India and upcoming international markets with dual-entry balance tracking.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        tier="major"
+        eyebrow="Diwali · Eid · Weddings · Global Gifting"
+        title="Digital Gift Cards"
+        subtitle="Share Chaitri Gulab across India and upcoming international markets with dual-entry balance tracking."
+      />
 
-      <section className="mx-auto grid max-w-5xl gap-8 px-6 py-16 md:grid-cols-2">
+      <section className="sym-container-internal grid gap-8 md:grid-cols-2">
         <div className="mewar-card p-7">
           <Gift className="h-6 w-6 text-[var(--gold)]" />
           <h2 className="font-editorial mt-3 text-3xl text-[var(--wine)]">Issue Demo Gift Card</h2>

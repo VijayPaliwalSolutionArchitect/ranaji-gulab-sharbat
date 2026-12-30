@@ -32,7 +32,7 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="bg-[#581129] text-[#e8d8c8]">
+    <footer className="band-footer">
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">

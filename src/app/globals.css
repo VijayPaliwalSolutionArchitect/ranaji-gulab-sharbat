@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
-:root {
+/* ==========================================================================
+   RANAJI Dual-Theme Design System: Amber (Daylight) & Azure (Midnight)
+   Symmetrical tokens for Tier 1 (Home), Tier 2 (Major), Tier 3 (Internal)
+   ========================================================================== */
+
+:root,
+[data-theme="amber"],
+[data-theme="light"] {
   --bg-page: #fff8f7;
   --bg-surface: #fffdfd;
   --bg-cream: #faeef0;
@@ -8,19 +15,26 @@
   --bg-hero-b: #b82952;
   --bg-hero-c: #6f1633;
   --bg-dark-band: #6d1834;
+  --bg-announcement: #681531;
+  --bg-footer: #581129;
+  --hero-gradient:
+    radial-gradient(circle at 72% 42%, rgba(255, 166, 188, 0.52), transparent 44%),
+    radial-gradient(circle at 22% 78%, rgba(88, 148, 110, 0.22), transparent 36%),
+    radial-gradient(circle at 70% 45%, #cf3861 0%, #9b2045 48%, #5e132d 100%);
   --ink-primary: #2a181e;
   --ink-secondary: #6c515a;
   --ink-on-dark: #fff6f4;
   --ink-muted-dark: #f2d9de;
-  --wine: #a8244b;       /* Vibrant Chaitri Rose Red (replaced blood maroon!) */
+  --wine: #a8244b;
   --wine-deep: #7a1836;
-  --rose: #dc4b72;       /* Fresh Damask Rose */
+  --rose: #dc4b72;
   --rose-soft: #f5b3c4;
-  --leaf: #316446;       /* Botanical Rose Leaf Green */
+  --leaf: #316446;
   --leaf-soft: #58946e;
   --gold: #c49347;
-  --gold-text: #8a6534;  /* WCAG AA >= 4.5:1 text contrast on ivory */
+  --gold-text: #8a6534;
   --gold-bright: #e4bf7c;
+  --azure: #1d4ed8;
   --state-success: #1f6b45;
   --state-warn: #8a5a12;
   --state-danger: #9b1c2e;
@@ -31,24 +45,43 @@
   --shadow-luxury: 0 24px 60px rgba(168, 36, 75, 0.14);
 }
 
-[data-theme="dark"] {
-  --bg-page: #1c0b13;
-  --bg-surface: #29111d;
-  --bg-cream: #361726;
-  --bg-dark-band: #16070e;
-  --ink-primary: #fdf0f3;
-  --ink-secondary: #dfb8c4;
+[data-theme="dark"],
+[data-theme="azure"] {
+  --bg-page: #071124;
+  --bg-surface: #0e1c36;
+  --bg-cream: #142547;
+  --bg-hero-a: #16315e;
+  --bg-hero-b: #0d1f40;
+  --bg-hero-c: #060f21;
+  --bg-dark-band: #0b1830;
+  --bg-announcement: #050c1b;
+  --bg-footer: #050b18;
+  --hero-gradient:
+    radial-gradient(circle at 75% 32%, rgba(228, 191, 124, 0.2), transparent 44%),
+    radial-gradient(circle at 20% 78%, rgba(240, 132, 161, 0.2), transparent 40%),
+    radial-gradient(circle at 65% 40%, #1a3768 0%, #0d1f40 52%, #060e20 100%);
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #9fb0c9;
+  --ink-on-dark: #f8fafc;
+  --ink-muted-dark: #cbd5e1;
   --wine: #f084a1;
+  --wine-deep: #be2d57;
   --rose: #f7a1b8;
+  --rose-soft: #3a1f36;
   --leaf: #6fb289;
-  --gold: #e0b66c;
+  --leaf-soft: #34d399;
+  --gold: #e4bf7c;
   --gold-text: #e4bf7c;
+  --gold-bright: #f4d491;
+  --azure: #60a5fa;
   --state-success: #6fd39e;
   --state-warn: #f2c265;
   --state-danger: #f88a9a;
   --state-info: #7dd3fc;
-  --line: #522539;
-  --shadow-luxury: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --ring: var(--gold);
+  --line: #213457;
+  --line-dark: rgba(228, 191, 124, 0.28);
+  --shadow-luxury: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 @theme inline {
@@ -85,17 +118,72 @@ body {
   font-family: var(--font-serif);
 }
 
-/* Luminous Chaitri Rose Red Hero Backdrop (Claude-Fable Mode) */
-.mewar-hero-bg {
-  background:
-    radial-gradient(circle at 72% 42%, rgba(255, 166, 188, 0.52), transparent 44%),
-    radial-gradient(circle at 22% 78%, rgba(88, 148, 110, 0.22), transparent 36%),
-    radial-gradient(circle at 70% 45%, #cf3861 0%, #9b2045 48%, #5e132d 100%);
+/* Unified Symmetrical Theme Bands (Amber <-> Azure) */
+.mewar-hero-bg,
+.band-hero {
+  background: var(--hero-gradient);
+  color: var(--ink-on-dark);
+}
+
+.band-announcement {
+  background: var(--bg-announcement);
+  color: #f3e4cd;
+  border-bottom: 1px solid var(--line-dark);
+}
+
+.band-dark {
+  background: var(--bg-dark-band);
+  color: var(--ink-on-dark);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.band-footer {
+  background: var(--bg-footer);
+  color: #e6dfd5;
+  border-top: 1px solid var(--line-dark);
+}
+
+.sym-container-major {
+  margin-inline: auto;
+  max-width: 80rem;
+  padding: 3.5rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .sym-container-major {
+    padding: 4rem 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sym-container-major {
+    padding: 4.5rem 2rem;
+  }
+}
+
+.sym-container-internal {
+  margin-inline: auto;
+  max-width: 64rem;
+  padding: 3rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .sym-container-internal {
+    padding: 3.5rem 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sym-container-internal {
+    padding: 4rem 2rem;
+  }
 }
 
 .mewar-card {
   background: var(--bg-surface);
   border: 1px solid var(--line);
+  border-radius: 4px;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
 }
 
@@ -113,7 +201,7 @@ body {
   font-size: 0.7rem;
   padding: 0.95rem 1.65rem;
   border-radius: 2px;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -135,7 +223,7 @@ body {
   font-size: 0.7rem;
   padding: 0.95rem 1.65rem;
   border-radius: 2px;
-  transition: filter 0.2s ease, transform 0.2s ease;
+  transition: filter 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -157,7 +245,7 @@ body {
   font-size: 0.7rem;
   padding: 0.92rem 1.6rem;
   border-radius: 2px;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 150ms ease, color 150ms ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -178,7 +266,7 @@ body {
   font-size: 0.7rem;
   padding: 0.75rem 1.25rem;
   border-radius: 2px;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition: border-color 150ms ease, color 150ms ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -207,7 +295,7 @@ body {
   padding: 0.78rem 0.95rem;
   border-radius: 2px;
   font-size: 0.92rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .field-input:focus {
@@ -216,7 +304,6 @@ body {
   box-shadow: 0 0 0 3px rgba(220, 75, 114, 0.16);
 }
 
-/* Fable-mode drifting rose petals & swaying botanical leaves */
 @keyframes petalDriftA {
   0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
   15% { opacity: 0.85; }
@@ -260,6 +347,6 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--rose);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }

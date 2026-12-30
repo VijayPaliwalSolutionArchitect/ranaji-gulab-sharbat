@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Cpu, Play, CheckCircle2, AlertTriangle, Package } from "lucide-react";
+import { Cpu, Play, CheckCircle2, AlertTriangle, Package } from "lucide-react";
+import { PageHero } from "@/components/PageHero";
 import { useApp } from "@/components/AppProviders";
 
 export default function AdminEnterprisePage() {
@@ -79,22 +80,22 @@ export default function AdminEnterprisePage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-12">
-      <Link href="/admin" className="inline-flex items-center gap-1.5 text-xs text-[var(--gold)] uppercase tracking-wider">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Admin Console
-      </Link>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="eyebrow">v3.0 Master Enterprise Operations</div>
-          <h1 className="font-editorial text-5xl text-[var(--wine)] flex items-center gap-2">
-            <Cpu className="h-8 w-8 text-[var(--rose)]" /> Supply, QMS, Ledger &amp; AI Evals
-          </h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <a href="/api/feeds/google?format=xml" target="_blank" rel="noreferrer" className="btn-outline !py-2">Merchant XML Feed</a>
-          <a href="/api/feeds/meta" target="_blank" rel="noreferrer" className="btn-outline !py-2">Meta JSON Feed</a>
-        </div>
-      </div>
+    <>
+      <PageHero
+        tier="internal"
+        wide
+        backHref="/admin"
+        backLabel="Back to Admin Console"
+        eyebrow="v3.0 Master Enterprise Operations"
+        title="Supply, QMS, Ledger & AI Evals"
+        rightSlot={
+          <div className="flex flex-wrap gap-2">
+            <a href="/api/feeds/google?format=xml" target="_blank" rel="noreferrer" className="btn-outline-light !py-2">Merchant XML Feed</a>
+            <a href="/api/feeds/meta" target="_blank" rel="noreferrer" className="btn-outline-light !py-2">Meta JSON Feed</a>
+          </div>
+        }
+      />
+      <div className="sym-container-major">
 
       {/* Ops Health + Double-Entry Ledger Trial Balance */}
       {health && (
@@ -216,6 +217,7 @@ export default function AdminEnterprisePage() {
           </div>
         </section>
       )}
-    </div>
+      </div>
+    </>
   );
 }
