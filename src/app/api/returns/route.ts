@@ -1,12 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/server/db";
+import { requireAuth } from "@/server/modules/identity";
 import { emitOutboxEvent } from "@/server/modules/idempotency";
 
 export async function GET(req: NextRequest) {
-  const email = req.nextUrl.searchParams.get("email")?.toLowerCase();
+  // Fail-closed PII guard: requires verified JWT session; non-admins can only view their own email's RMAs.
+  const auth = await requireAuth();
+  if (!auth.ok) return auth.response;
+
+  const requestedEmail = req.nextUrl.searchParams.get("email")?.toLowerCase();
+  const isAdmin = auth.session.role === "ADMIN";
+  if (!isAdmin) {
+    const targetEmail = auth.session.email.toLowerCase();
+    if (requestedEmail && requestedEmail !== targetEmail) {
+      return NextResponse.json({ error: "Forbidden — you may only view your own returns." }, { status: 403 });
+    }
+    const rmas = await prisma.returnAuthorization.findMany({
+      where: { email: targetEmail },
+      include: { lines: true },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+    return NextResponse.json({ returns: rmas });
+  }
+
   const rmas = await prisma.returnAuthorization.findMany({
-    where: email ? { email } : undefined,
+    where: requestedEmail ? { email: requestedEmail } : undefined,
     include: { lines: true },
     orderBy: { createdAt: "desc" },
     take: 50,
@@ -27,7 +48,7 @@ export async function POST(req: NextRequest) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Complete all RMA fields." }, { status: 400 });
 
-  const rmaCode = `RMA-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const rmaCode = `RMA-${new Date().getFullYear()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
   const rma = await prisma.returnAuthorization.create({
     data: {
       rmaCode,

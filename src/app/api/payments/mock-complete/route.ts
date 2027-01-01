@@ -23,6 +23,12 @@ export async function POST(req: NextRequest) {
   if (!verifySameOrigin(req)) {
     return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   }
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_MOCK_PAYMENTS !== "true") {
+    return NextResponse.json(
+      { error: "Mock payment completion is disabled in production." },
+      { status: 403 }
+    );
+  }
   if (getPaymentProvider() !== "mock") {
     return NextResponse.json(
       { error: "Mock payment completion is disabled in live gateway mode." },

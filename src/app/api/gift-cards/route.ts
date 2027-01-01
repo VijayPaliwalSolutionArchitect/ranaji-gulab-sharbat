@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db";
+import { requireAuth } from "@/server/modules/identity";
 import { generateOpaqueToken } from "@/server/security";
 
 export async function GET(req: NextRequest) {
@@ -28,6 +29,16 @@ const createSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  // Fail-closed: complimentary gift card issuance requires a cryptographically verified ADMIN session.
+  const auth = await requireAuth(["ADMIN"]);
+  if (!auth.ok) return auth.response;
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_MOCK_PAYMENTS !== "true") {
+    return NextResponse.json(
+      { error: "Live payment gateway is required to issue gift cards in production." },
+      { status: 503 }
+    );
+  }
+
   const parsed = createSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid gift card details (min ₹500)." }, { status: 400 });

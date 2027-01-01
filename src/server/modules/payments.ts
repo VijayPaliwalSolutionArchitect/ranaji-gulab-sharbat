@@ -4,11 +4,23 @@ import { transitionOrderStatus } from "@/server/modules/orders";
 import { recordAudit } from "@/server/audit";
 
 export function getPaymentProvider(): "mock" | "razorpay" {
-  return process.env.PAYMENT_PROVIDER === "razorpay" ? "razorpay" : "mock";
+  const configured = process.env.PAYMENT_PROVIDER?.trim().toLowerCase();
+  if (configured === "razorpay") return "razorpay";
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_MOCK_PAYMENTS !== "true") {
+    throw new Error(
+      "CRITICAL: PAYMENT_PROVIDER=razorpay must be configured in production (mock payments disabled)."
+    );
+  }
+  return "mock";
 }
 
 export function getWebhookSecret(): string {
-  return process.env.PAYMENT_WEBHOOK_SECRET || "whsec_ranaji_dev_local_secret";
+  const secret = process.env.PAYMENT_WEBHOOK_SECRET;
+  if (secret && secret.length >= 16) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("CRITICAL: PAYMENT_WEBHOOK_SECRET (>= 16 chars) must be configured in production.");
+  }
+  return "whsec_ranaji_dev_local_only_not_for_prod";
 }
 
 export async function createPaymentIntent(orderId: string) {
@@ -78,8 +90,16 @@ export async function processPaymentWebhook(
 ) {
   const secret =
     provider === "razorpay"
-      ? process.env.RAZORPAY_KEY_SECRET || getWebhookSecret()
+      ? process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET || ""
       : getWebhookSecret();
+
+  if (!secret) {
+    return {
+      ok: false as const,
+      status: 503,
+      error: `Webhook secret is not configured for provider ${provider}.`,
+    };
+  }
 
   const signatureValid = verifyHmacSha256(rawBody, signatureHeader, secret);
   if (!signatureValid) {

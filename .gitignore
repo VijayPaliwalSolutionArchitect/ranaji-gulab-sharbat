@@ -19,6 +19,7 @@ prisma/dev.db*
 # Environment & secrets
 .env
 .env*.local
+/data/settings-vault.enc.json
 
 # Logs & misc
 npm-debug.log*

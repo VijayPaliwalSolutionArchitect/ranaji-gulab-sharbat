@@ -16,7 +16,9 @@ function sha256Hex(value: string): string {
 async function main() {
   console.log("Seeding RANAJI database...");
 
-  // 1. Seed Users (Admin + Customer demo accounts)
+  // 1. Seed Users (passwords read from .env or generated ephemerally; never hardcoded)
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || crypto.randomBytes(16).toString("base64url");
+  const guestPassword = process.env.SEED_GUEST_PASSWORD || crypto.randomBytes(16).toString("base64url");
   const admin = await prisma.user.upsert({
     where: { emailNormalized: "admin@ranaji.example" },
     update: {},
@@ -24,7 +26,7 @@ async function main() {
       emailNormalized: "admin@ranaji.example",
       name: "Vijay Paliwal (Owner)",
       phone: "+919000000001",
-      passwordHash: hashPassword("RanajiAdmin#2026"),
+      passwordHash: hashPassword(adminPassword),
       role: "ADMIN",
       status: "ACTIVE",
       preferredLocale: "en",
@@ -39,7 +41,7 @@ async function main() {
       emailNormalized: "guest@ranaji.example",
       name: "Aarav Mehta",
       phone: "+919829000000",
-      passwordHash: hashPassword("RanajiGuest#2026"),
+      passwordHash: hashPassword(guestPassword),
       role: "CUSTOMER",
       status: "ACTIVE",
       preferredLocale: "en",

@@ -15,11 +15,20 @@ import { recordAudit } from "@/server/audit";
 const JWT_ISSUER = process.env.JWT_ISSUER || "ranaji-platform";
 const JWT_AUDIENCE = process.env.JWT_AUDIENCE || "ranaji-web";
 
+const globalForJwt = globalThis as unknown as { __rnjEphemeralJwtSecret?: string };
+
 function getJwtSecret(): Uint8Array {
-  const secret =
-    process.env.JWT_ACCESS_SECRET ||
-    "ranaji-dev-only-fallback-secret-replace-in-production-32bytes";
-  return new TextEncoder().encode(secret);
+  const secret = process.env.JWT_ACCESS_SECRET;
+  if (secret && secret.length >= 32) {
+    return new TextEncoder().encode(secret);
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("CRITICAL: JWT_ACCESS_SECRET (>= 32 chars) must be set in production.");
+  }
+  if (!globalForJwt.__rnjEphemeralJwtSecret) {
+    globalForJwt.__rnjEphemeralJwtSecret = generateOpaqueToken(32);
+  }
+  return new TextEncoder().encode(globalForJwt.__rnjEphemeralJwtSecret);
 }
 
 export interface AccessTokenClaims {

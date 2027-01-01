@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
       productId: product.id,
       skuId: sku?.id ?? null,
       manufacturerName: parsed.data.manufacturerName.trim(),
-      manufacturerLicenceNote: "Licence reference verified on physical packaging before dispatch.",
+      manufacturerLicenceNote: "Pending FSSAI/licence verification before release.",
       originLocation: parsed.data.originLocation.trim(),
       manufacturedAt: new Date(parsed.data.manufacturedAt),
       packedAt: new Date(parsed.data.manufacturedAt),
@@ -79,14 +79,14 @@ export async function POST(req: NextRequest) {
       shelfLifeVerified: false,
       unitsProduced: parsed.data.unitsProduced,
       batchVolumeMl: parsed.data.batchVolumeMl,
-      publicQaStatus: "PASSED",
+      publicQaStatus: "PENDING_VERIFICATION",
       qaSummary: parsed.data.qaSummary.trim(),
-      status: "RELEASED",
+      status: "DRAFT",
     },
   });
 
   let issuedToken: { rawToken: string; publicHint: string } | null = null;
-  if (parsed.data.issueQrToken !== false) {
+  if (parsed.data.issueQrToken === true) {
     const t = await issueTraceToken({ batchId: batch.id, skuId: sku?.id ?? null });
     issuedToken = { rawToken: t.rawToken, publicHint: t.publicHint };
   }
@@ -137,12 +137,13 @@ export async function PATCH(req: NextRequest) {
 
   if (parsed.data.status === "RECALLED" || parsed.data.status === "QUARANTINED") {
     await prisma.traceToken.updateMany({
-      where: { batchId: batch.id },
+      where: { batchId: batch.id, status: { not: "REVOKED" } },
       data: { status: "RECALLED" },
     });
   } else if (parsed.data.status === "RELEASED") {
+    // Safety invariant: never restore permanently REVOKED trace tokens back to ACTIVE.
     await prisma.traceToken.updateMany({
-      where: { batchId: batch.id },
+      where: { batchId: batch.id, status: "RECALLED" },
       data: { status: "ACTIVE" },
     });
   }

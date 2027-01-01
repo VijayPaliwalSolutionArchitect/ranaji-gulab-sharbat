@@ -167,11 +167,13 @@ npm run test:smoke    # Runs the 27-test live E2E, property & invariant suite
 
 ## Seeded Accounts & Demo Flows
 
-| Role / Demo Flow | Credentials / Route |
+> **Security Notice:** Demo passwords have been removed from version control. Configure `SEED_ADMIN_PASSWORD`, `SEED_GUEST_PASSWORD`, and `SEED_WHOLESALE_PASSWORD` in your local gitignored `.env` before running seeds, and rotate all credentials before staging or production deployment.
+
+| Role / Demo Flow | Account / Route |
 | --- | --- |
-| Owner Admin | `admin@ranaji.example` / `RanajiAdmin#2026` |
-| Retail Customer | `guest@ranaji.example` / `RanajiGuest#2026` |
-| Wholesale Partner (`T2`, `AE`) | `wholesale@ranaji.example` / `RanajiB2B#2026` |
+| Owner Admin | `admin@ranaji.example` *(password via `.env`)* |
+| Retail Customer | `guest@ranaji.example` *(password via `.env`)* |
+| Wholesale Partner (`T2`, `AE`) | `wholesale@ranaji.example` *(password via `.env`)* |
 | Valid Trace · EPCIS · CoA | `DEMO-GULAB-001` · `/trace?code=DEMO-GULAB-001` · `/transparency/DEMO-GULAB-001/coa` |
 | Recalled Batch Demo | `DEMO-RECALL-999` |
 | Mock Recall Target Lot | `LOT-ROSE-2026-11A` (via `/admin/enterprise`) |
