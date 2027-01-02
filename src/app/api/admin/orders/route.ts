@@ -29,7 +29,12 @@ const patchSchema = z.object({
   batchCodeAssigned: z.string().max(40).optional().nullable(),
   trackingCarrier: z.string().max(60).optional().nullable(),
   trackingNumber: z.string().max(80).optional().nullable(),
-  trackingUrl: z.string().max(240).optional().nullable(),
+  trackingUrl: z
+    .string()
+    .max(240)
+    .refine((v) => v === "" || /^https?:\/\//i.test(v), "Tracking URL must use http:// or https://")
+    .optional()
+    .nullable(),
 });
 
 export async function PATCH(req: NextRequest) {

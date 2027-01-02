@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/server/db";
 import { requireAuth } from "@/server/modules/identity";
 import { recordAudit } from "@/server/audit";
+import { verifySameOrigin } from "@/server/security";
 
 export async function GET() {
   const auth = await requireAuth();
@@ -21,13 +23,16 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
   const auth = await requireAuth();
   if (!auth.ok) return auth.response;
 
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid DSAR request" }, { status: 400 });
 
-  const ref = `DSAR-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const ref = `DSAR-${new Date().getFullYear()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
   const slaDueAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30-day GDPR SLA
 
   const created = await prisma.dsarRequest.create({

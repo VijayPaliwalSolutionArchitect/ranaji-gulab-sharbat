@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/server/db";
 import { getSessionUser } from "@/server/modules/identity";
 import { checkRateLimit } from "@/server/rate-limit";
-import { getClientIpHash, sanitizeText } from "@/server/security";
+import { getClientIpHash, sanitizeText, verifySameOrigin } from "@/server/security";
 
 export async function GET(req: NextRequest) {
   const productSlug = req.nextUrl.searchParams.get("productSlug")?.trim().toLowerCase();
@@ -35,6 +35,9 @@ const createSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
   const rl = checkRateLimit(`review:${getClientIpHash(req)}`, 8, 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json({ error: "Please wait before submitting another review." }, { status: 429 });
@@ -56,10 +59,12 @@ export async function POST(req: NextRequest) {
     const matchedOrder = await prisma.order.findUnique({
       where: { orderNumber: orderRef },
     });
+    // Only mark verifiedPurchase when caller owns the paid order (never trust orderNumber alone on guest orders)
     if (
       matchedOrder &&
       matchedOrder.paymentStatus === "PAID" &&
-      (session?.sub === matchedOrder.userId || matchedOrder.guestEmail)
+      session?.sub &&
+      matchedOrder.userId === session.sub
     ) {
       verifiedPurchase = true;
     }
