@@ -122,10 +122,30 @@ export async function createOrderWithReservation(input: CreateOrderInput) {
     });
 
     if (quote.couponApplied) {
-      await tx.coupon.updateMany({
-        where: { code: quote.couponApplied },
+      const couponRow = await tx.coupon.findUnique({ where: { code: quote.couponApplied } });
+      if (!couponRow || !couponRow.isActive) {
+        throw new Error(`Coupon "${quote.couponApplied}" is no longer active.`);
+      }
+      if (couponRow.expiresAt && couponRow.expiresAt.getTime() < Date.now()) {
+        throw new Error(`Coupon "${quote.couponApplied}" has expired.`);
+      }
+      const inc = await tx.coupon.updateMany({
+        where:
+          couponRow.usageLimit != null
+            ? {
+                code: quote.couponApplied,
+                isActive: true,
+                usedCount: { lt: couponRow.usageLimit },
+              }
+            : {
+                code: quote.couponApplied,
+                isActive: true,
+              },
         data: { usedCount: { increment: 1 } },
       });
+      if (inc.count === 0) {
+        throw new Error(`Coupon "${quote.couponApplied}" has reached its usage limit.`);
+      }
     }
 
     return created;

@@ -2,6 +2,7 @@ import { prisma } from "@/server/db";
 import { computeHmacSha256, generateOpaqueToken, verifyHmacSha256 } from "@/server/security";
 import { transitionOrderStatus } from "@/server/modules/orders";
 import { recordAudit } from "@/server/audit";
+import { getRnjRuntimeSecret } from "@/server/settings-vault";
 
 export function getPaymentProvider(): "mock" | "razorpay" {
   const configured = process.env.PAYMENT_PROVIDER?.trim().toLowerCase();
@@ -15,12 +16,51 @@ export function getPaymentProvider(): "mock" | "razorpay" {
 }
 
 export function getWebhookSecret(): string {
-  const secret = process.env.PAYMENT_WEBHOOK_SECRET;
+  const secret = getRnjRuntimeSecret("PAYMENT_WEBHOOK_SECRET");
   if (secret && secret.length >= 16) return secret;
   if (process.env.NODE_ENV === "production") {
     throw new Error("CRITICAL: PAYMENT_WEBHOOK_SECRET (>= 16 chars) must be configured in production.");
   }
   return "whsec_ranaji_dev_local_only_not_for_prod";
+}
+
+function getRazorpayCredentials(): { keyId: string; keySecret: string } {
+  const keyId = process.env.RAZORPAY_KEY_ID?.trim() ?? "";
+  const keySecret = getRnjRuntimeSecret("RAZORPAY_KEY_SECRET") ?? "";
+  if (!keyId || !keySecret) {
+    throw new Error("Razorpay credentials (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET) are not configured.");
+  }
+  return { keyId, keySecret };
+}
+
+async function createRazorpayOrder(params: {
+  amountPaise: number;
+  currency: string;
+  receipt: string;
+}): Promise<{ id: string; keyId: string }> {
+  const { keyId, keySecret } = getRazorpayCredentials();
+  const auth = Buffer.from(`${keyId}:${keySecret}`, "utf8").toString("base64");
+  const resp = await fetch("https://api.razorpay.com/v1/orders", {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${auth}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      amount: params.amountPaise,
+      currency: params.currency || "INR",
+      receipt: params.receipt.slice(0, 40),
+    }),
+  });
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => "");
+    throw new Error(`Razorpay order creation failed (HTTP ${resp.status}): ${errText.slice(0, 200)}`);
+  }
+  const data = (await resp.json()) as { id?: string };
+  if (!data.id) {
+    throw new Error("Razorpay response did not include an order ID.");
+  }
+  return { id: data.id, keyId };
 }
 
 export async function createPaymentIntent(orderId: string) {
@@ -31,10 +71,19 @@ export async function createPaymentIntent(orderId: string) {
   }
 
   const provider = getPaymentProvider();
-  const providerOrderId =
-    provider === "razorpay"
-      ? `order_${generateOpaqueToken(10).replace(/[^a-zA-Z0-9]/g, "").slice(0, 14)}`
-      : `mock_ord_${generateOpaqueToken(9).replace(/[^a-zA-Z0-9]/g, "").slice(0, 12)}`;
+  let providerOrderId: string;
+  let razorpayKeyId: string | null = null;
+  if (provider === "razorpay") {
+    const rzp = await createRazorpayOrder({
+      amountPaise: order.grandTotalPaise,
+      currency: order.currency,
+      receipt: order.orderNumber,
+    });
+    providerOrderId = rzp.id;
+    razorpayKeyId = rzp.keyId;
+  } else {
+    providerOrderId = `mock_ord_${generateOpaqueToken(9).replace(/[^a-zA-Z0-9]/g, "").slice(0, 12)}`;
+  }
 
   const payment = await prisma.payment.create({
     data: {
@@ -55,7 +104,7 @@ export async function createPaymentIntent(orderId: string) {
     amountPaise: payment.amountPaise,
     currency: payment.currency,
     orderNumber: order.orderNumber,
-    razorpayKeyId: provider === "razorpay" ? process.env.RAZORPAY_KEY_ID ?? "" : null,
+    razorpayKeyId,
   };
 }
 
@@ -90,7 +139,7 @@ export async function processPaymentWebhook(
 ) {
   const secret =
     provider === "razorpay"
-      ? process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET || ""
+      ? process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || getRnjRuntimeSecret("RAZORPAY_KEY_SECRET") || ""
       : getWebhookSecret();
 
   if (!secret) {
@@ -122,28 +171,30 @@ export async function processPaymentWebhook(
     return { ok: false as const, status: 400, error: "Missing required webhook fields" };
   }
 
-  // Idempotency check via unique eventId in WebhookInboxEvent
-  const existingEvent = await prisma.webhookInboxEvent.findUnique({
-    where: { eventId: payload.eventId },
-  });
-  if (existingEvent) {
-    return {
-      ok: true as const,
-      status: 200,
-      idempotentReplay: true,
-      eventId: payload.eventId,
-    };
+  // Race-safe idempotency claim via unique eventId in WebhookInboxEvent
+  let inbox: { id: string };
+  try {
+    inbox = await prisma.webhookInboxEvent.create({
+      data: {
+        provider,
+        eventId: payload.eventId,
+        signatureValid: true,
+        payloadJson: rawBody,
+        status: "RECEIVED",
+      },
+    });
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code === "P2002") {
+      return {
+        ok: true as const,
+        status: 200,
+        idempotentReplay: true,
+        eventId: payload.eventId,
+      };
+    }
+    throw err;
   }
-
-  const inbox = await prisma.webhookInboxEvent.create({
-    data: {
-      provider,
-      eventId: payload.eventId,
-      signatureValid: true,
-      payloadJson: rawBody,
-      status: "RECEIVED",
-    },
-  });
 
   const payment = await prisma.payment.findUnique({
     where: { providerOrderId: payload.providerOrderId },

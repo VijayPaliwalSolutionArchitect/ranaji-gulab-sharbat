@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRnjMaskedSettings, RNJ_SECRET_KEYS, updateRnjSettings, type RnjSecretKey } from "@/server/settings-vault";
+import {
+  deleteRnjSecret,
+  getRnjMaskedSettings,
+  RNJ_SECRET_KEYS,
+  updateRnjSettings,
+  type RnjSecretKey,
+} from "@/server/settings-vault";
 import { recordAudit } from "@/server/audit";
 import { requireAuth } from "@/server/modules/identity";
+import { verifySameOrigin } from "@/server/security";
 
 /**
  * RANAJI — Admin Runtime Settings & Encrypted Secrets API.
- * Strictly requires a verified JWT session with ADMIN role.
+ * Strictly requires a verified JWT session with ADMIN role and same-origin CSRF check on mutations.
  * Never returns plaintext keys; audits only changed key names.
  */
 export async function GET() {
@@ -15,6 +22,9 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
   const auth = await requireAuth(["ADMIN"]);
   if (!auth.ok) return auth.response;
 
@@ -46,5 +56,29 @@ export async function PATCH(req: NextRequest) {
       details: { changedKeys },
     });
   }
+  return NextResponse.json(view);
+}
+
+export async function DELETE(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+  const auth = await requireAuth(["ADMIN"]);
+  if (!auth.ok) return auth.response;
+
+  const body = await req.json().catch(() => null);
+  const key = (body as { key?: unknown } | null)?.key;
+  if (typeof key !== "string" || !(RNJ_SECRET_KEYS as readonly string[]).includes(key)) {
+    return NextResponse.json({ error: "Invalid secret key name." }, { status: 400 });
+  }
+
+  const view = deleteRnjSecret(key as RnjSecretKey);
+  await recordAudit({
+    actorUserId: auth.session.sub,
+    actorEmail: auth.session.email,
+    action: "RUNTIME_SETTINGS_SECRET_REVOKED",
+    entityType: "SETTINGS_VAULT",
+    details: { revokedKey: key },
+  });
   return NextResponse.json(view);
 }

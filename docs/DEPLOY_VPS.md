@@ -16,12 +16,19 @@ git clone https://github.com/VijayPaliwalSolutionArchitect/ranaji-gulab-sharbat.
 cd /opt/ranaji
 cp .env.example .env
 ```
-Set production `DATABASE_URL`, `JWT_SECRET` / `NEXTAUTH_SECRET`, payment webhook secrets, and `NEXT_PUBLIC_APP_URL=https://your-domain.com`.
+Set required production secrets (fail-closed — app refuses to start/serve without them):
+- `DATABASE_URL` (PostgreSQL 16)
+- `JWT_ACCESS_SECRET` (>= 32 random chars)
+- `SETTINGS_MASTER_KEY` (>= 32 random chars, encrypts admin runtime secrets vault)
+- `PAYMENT_PROVIDER=razorpay` (mock payments are disabled in production)
+- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+- `PAYMENT_WEBHOOK_SECRET` (>= 16 chars)
+- `NEXT_PUBLIC_APP_URL=https://your-domain.com`
 
 ## 3. Database Migration & Build
 ```bash
 npm ci
-npx prisma migrate deploy
+npx prisma migrate deploy --schema=prisma/schema.postgresql.prisma
 npm run build
 ```
 

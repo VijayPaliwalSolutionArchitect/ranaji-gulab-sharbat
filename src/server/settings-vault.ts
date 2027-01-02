@@ -144,3 +144,10 @@ export function updateRnjSettings(fixed?: Record<string, string | boolean | numb
   persistVault(vault);
   return getRnjMaskedSettings();
 }
+
+export function deleteRnjSecret(key: RnjSecretKey) {
+  const vault = getVault();
+  delete vault.secrets[key];
+  persistVault(vault);
+  return getRnjMaskedSettings();
+}
