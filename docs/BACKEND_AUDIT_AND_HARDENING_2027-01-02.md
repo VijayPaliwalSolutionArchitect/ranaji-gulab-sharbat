@@ -13,7 +13,7 @@
 | `RNJ-01` | P0 | Review Spoofing / CSRF | **Fixed** | `src/app/api/reviews/route.ts:38-70` |
 | `RNJ-02` | P0 | Weak Random Token / CSRF | **Fixed** | `src/app/api/account/dsar/route.ts:24-31` |
 | `RNJ-03` | P1 | Open Redirect / Unsafe URL Scheme | **Fixed** | `src/app/api/admin/orders/route.ts:32` |
-| `RNJ-04` | P0 | Password Reset Fulfillment Missing | Open (Backlog) | `src/app/api/auth/forgot-password/route.ts` |
+| `RNJ-04` | P0 | Password Reset Fulfillment Missing | **Partial (`reset-password` Route Added)** | `src/app/api/auth/reset-password/route.ts` |
 | `RNJ-05` | P0 | In-Memory Rate Limiter | Open (Backlog) | `src/server/rate-limit.ts` |
 | `RNJ-06` | P0 | Admin MFA Not Enforced on Login | Open (Backlog) | `src/app/api/auth/login/route.ts` |
 | `RNJ-07` | P1 | DSAR Delete Fulfillment Missing | Open (Backlog) | `src/app/api/account/dsar/route.ts` |
